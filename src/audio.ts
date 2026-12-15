@@ -1,9 +1,21 @@
 import type {Game} from './engine/model.ts'
 
 let audio:AudioContext|undefined
+let output:GainNode|undefined
+const activeVoices=new Set<object>()
+export function duck(source:object,on:boolean){
+  if(on)activeVoices.add(source)
+  else activeVoices.delete(source)
+  if(output&&audio)output.gain.setTargetAtTime(activeVoices.size?.12:1,audio.currentTime,.04)
+}
 export function enable(){
   if(!window.AudioContext)return
-  audio??=new AudioContext()
+  if(!audio){
+    audio=new AudioContext()
+    output=audio.createGain()
+    output.gain.value=activeVoices.size?.12:1
+    output.connect(audio.destination)
+  }
   if(audio.state==='suspended')void audio.resume()
 }
 export function phrase(notes:number[],duration=.13,volume=.035){
@@ -17,7 +29,7 @@ export function phrase(notes:number[],duration=.13,volume=.035){
     gain.gain.setValueAtTime(.0001,start)
     gain.gain.linearRampToValueAtTime(volume,start+duration*.13)
     gain.gain.exponentialRampToValueAtTime(.0001,start+duration)
-    oscillator.connect(gain).connect(context.destination)
+    oscillator.connect(gain).connect(output!)
     oscillator.start(start)
     oscillator.stop(start+duration)
   })

@@ -1,5 +1,6 @@
-import {bondCap,bondRates,bondStep,giftBond,gifts,profiles,sceneTiming,tuning} from '../config.ts'
-import {count,grant,notice,record,spend,type Game,type Item,type Response} from './model.ts'
+import {bondCap,bondRates,bondStep,giftBond,gifts,profiles,sceneTiming,tavernRules,tuning} from '../config.ts'
+import {checkDate,choose,grant,notice,record,spend,type Clip,type Game,type Item,type Response} from './model.ts'
+import {greeting,queueReply,startTopic} from './dialogue.ts'
 import {remove} from './growth.ts'
 
 export const left=(game:Game)=>game.party?Math.max(0,Math.ceil((game.party.end-game.now)/1000)):0
@@ -14,8 +15,53 @@ export function bond(game:Game){
   return {elapsed,level,points,progress,full,rates:bondRates[level-1]}
 }
 export function bondPerks(level:number){
-  const [experience,gold]=bondRates[level-1]
-  return `EXP +${experience}% · Gold +${gold}%`
+  const [experience,gold,drop]=bondRates[level-1]
+  return `EXP +${experience}% · Gold +${gold}% · Loot +${drop}%`
+}
+export function tavernBalance(game:Game){
+  const limit=game.pass>game.now?tavernRules.pass:tavernRules.daily
+  return {limit,free:Math.max(0,limit-game.journey.used),extra:game.journey.paid}
+}
+function roster(previous:number[]=[]){
+  const pool=profiles.map((_,index)=>index).filter(who=>!previous.includes(who))
+  const people:number[]=[]
+  while(pool.length&&people.length<tavernRules.size){
+    const distinct=pool.filter(who=>people.every(other=>profiles[other].avatar!==profiles[who].avatar))
+    const who=choose(distinct.length?distinct:pool)
+    people.push(who)
+    pool.splice(pool.indexOf(who),1)
+  }
+  return people
+}
+function seat(game:Game,people:number[]){
+  game.lastTavern=people
+  game.refuge={kind:4,people,stock:[],id:++game.seq,approach:0}
+  for(const who of people){game.status[who]='';if(!game.met.includes(who))game.met.push(who)}
+  game.notice=undefined
+}
+export function canVisit(game:Game){
+  return game.journey.guide==='done'&&!game.refuge&&!game.party&&!game.settlement&&!game.invitations.length&&!game.battleReport&&!game.offline&&(!game.combat||game.combat.kind==='normal')
+}
+export function visit(game:Game){
+  if(!canVisit(game))return false
+  seat(game,game.lastTavern?.length?game.lastTavern:roster())
+  return true
+}
+function clearInvites(game:Game){
+  for(const entry of game.invitations)game.status[entry.who]=''
+  game.invitations=[]
+}
+export function refreshTavern(game:Game,expected:number){
+  if(!game.refuge||game.refuge.id!==expected)return false
+  checkDate(game)
+  const {free,extra}=tavernBalance(game)
+  const next=roster(game.refuge.people)
+  if(!next.length||!free&&!extra)return false
+  if(free)game.journey.used++
+  else game.journey.paid--
+  clearInvites(game)
+  seat(game,next)
+  return true
 }
 function addBond(game:Game,who:number,source:'talk'|'gifts',amount:number){
   if(game.party?.who!==who||!amount)return
@@ -39,18 +85,14 @@ function travelTogether(game:Game,who:number){
   game.party={who,start:game.now,end:game.now+tuning.duration*1000,miles:game.total,talk:0,gifts:0,unlockedLevel:1}
   if(game.encounter&&[3,4].includes(game.encounter.kind))game.encounter=undefined
   game.status[who]='Traveling together'
-  incoming(game,who,'Hey! Ready for the next stretch?')
-  count(game,'event')
+  incoming(game,who,greeting(game,who))
   record(game,`${profiles[who].name} joined your journey · Demo companion`)
 }
 export const invitation=(game:Game,who:number)=>game.invitations.find(entry=>entry.who===who)
 export function leaveRefuge(game:Game,partner?:number){
   if(!game.refuge)return false
   if(partner!==undefined&&(!invitation(game,partner)?.accepted||!game.refuge.people.includes(partner)))return false
-  if(game.refuge.kind===4||partner!==undefined||game.invitations.some(entry=>entry.accepted)){
-    for(const entry of game.invitations)game.status[entry.who]=''
-    game.invitations=[]
-  }
+  clearInvites(game)
   game.refuge=undefined
   if(partner!==undefined)travelTogether(game,partner)
   return true
@@ -72,9 +114,9 @@ export function respond(game:Game,who:number,reply:Response){
   notice(game,reply==='Accept'?`It’s a match! ${name} accepted your invitation.`:`${name} · ${game.status[who]}`,'message')
 }
 export function canInvite(game:Game,who:number){
-  if(game.party||game.settlement||invitation(game,who)||game.encounter&&[3,4].includes(game.encounter.kind))return false
-  if(game.refuge&&!game.refuge.people.includes(who))return false
-  return game.refuge?.kind===4||!game.invitations.length
+  if(game.party||game.settlement||invitation(game,who)||game.journey.guide!=='done')return false
+  if(game.refuge)return game.refuge.people.includes(who)
+  return game.friends.includes(who)&&!game.invitations.length
 }
 export function invite(game:Game,who:number){
   if(!canInvite(game,who))return
@@ -90,12 +132,26 @@ export function withdraw(game:Game,who:number){
 }
 export const chatPrice=(game:Game,who:number,voice=false)=>game.free[who]?0:voice?tuning.voice:tuning.text
 export const canChat=(game:Game,who:number)=>game.friends.includes(who)||game.party?.who===who
-export function send(game:Game,who:number,text:string,voice=false){
-  if(!canChat(game,who)||!text.trim()||!spend(game,{gold:chatPrice(game,who,voice)}))return false
+export function send(game:Game,who:number,text:string,clip?:Clip){
+  if(!canChat(game,who)||!text.trim()||!spend(game,{gold:chatPrice(game,who,!!clip)}))return false
   if(game.free[who])game.free[who]--
-  game.chats[who].push({mine:true,text:text.trim(),time:game.now,voice})
+  game.chats[who].push({mine:true,text:text.trim(),time:game.now,voice:!!clip,clip})
   addBond(game,who,'talk',tuning.chatBond)
+  queueReply(game,who,clip?'voice':undefined)
   return true
+}
+export function deliverReplies(game:Game){
+  const journey=game.journey
+  if(!journey.replies){journey.queue=[];return}
+  journey.queue=journey.queue.filter(entry=>{
+    if(!canChat(game,entry.who))return false
+    if(entry.due>game.now)return true
+    incoming(game,entry.who,entry.answer)
+    return false
+  })
+  if(!game.party||game.combat||game.battleReport)return
+  if(left(game)<=tuning.ending)startTopic(game,'end')
+  else if(game.now-(game.party.lastTopic??game.party.start)>=90000)startTopic(game,'trail')
 }
 export function giftGain(game:Game,who:number){
   if(game.party?.who!==who)return 0
@@ -116,6 +172,7 @@ export function gift(game:Game,who:number,asset:Item|number){
   game.chats[who].push({mine:true,text:`Gift · ${name} · +${gain} Bond`,gift:true,time:game.now})
   notice(game,`Delivered to ${profiles[who].name} · +${gain} Bond`,'message')
   addBond(game,who,'gifts',gain)
+  queueReply(game,who,'gift')
   return true
 }
 export function settle(game:Game){
@@ -123,7 +180,8 @@ export function settle(game:Game){
   if(!party)return
   const {elapsed,level,points}=bond(game)
   const reward={gold:level*25,xp:level*12,essence:level,skills:level>2?2:1}
-  game.settlement={who:party.who,seconds:elapsed,miles:game.total-party.miles,level,points,reward,bondBonus:party.bondBonus}
+  game.settlement={who:party.who,seconds:elapsed,miles:game.total-party.miles,level,points,reward,bondBonus:party.bondBonus,extraDrops:party.extraDrops??0}
+  if(!game.friends.includes(party.who))game.journey.queue=game.journey.queue.filter(entry=>entry.who!==party.who)
   game.status[party.who]='Journey complete'
   game.unread[party.who]=0
   game.party=undefined

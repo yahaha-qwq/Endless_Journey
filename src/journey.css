@@ -1,5 +1,5 @@
-main { container-type:size; overflow:hidden }
-.adventure { position:relative; overflow:hidden; isolation:isolate; height:calc(100% + 35px); --chat:clamp(207px,26cqh,260px); --chatGap:31px }
+main { container-type:size; overflow:clip }
+.adventure { position:relative; overflow:hidden; isolation:isolate; height:calc(100% + 35px) }
 .adventure .field { position:absolute; inset:0; height:100%; z-index:-1; border:0 }
 .adventure .hud { background:linear-gradient(#0a1117,#0a1019d1 55%,transparent); border:none; text-shadow:0 2px 4px black }
 .adventure .route { align-self:flex-end; width:48%; margin-right:8px; padding:6px 9px; background:linear-gradient(115deg,#091215ad,#17140ed9); border:1px solid #ae936245; border-radius:7px; text-shadow:0 1px 2px black; font-size:11px }
@@ -18,16 +18,19 @@ main { container-type:size; overflow:hidden }
 .quick .gold { white-space:nowrap }
 .toast { max-width:calc(100% - 24px); white-space:normal; overflow-wrap:anywhere; text-wrap:pretty; line-height:1.4 }
 .crest .bubble { width:max-content; max-width:min(80vw,300px); white-space:normal; overflow-wrap:anywhere; line-height:1.25; bottom:72px; background:#22160bf5; box-shadow:0 2px 6px #0008; z-index:1 }
-.bossRail { display:flex; align-self:flex-end; margin:7px 8px 0 0; gap:8px; flex-direction:column; align-items:end }
-.bossMark { position:relative; width:68px; height:67px; animation:arrival .3s ease-out }
+.bossRail { display:flex; position:absolute; top:144px; right:8px; gap:8px; flex-direction:column; align-items:end }
+.bossRail[aria-hidden=true] { visibility:hidden }
+.bossMark { position:relative; width:68px; height:67px }
+.bossMark.discovered img { animation:sighting .6s ease-out }
+@keyframes sighting { from { filter:brightness(1.85) drop-shadow(0 0 6px #fec267) } }
 .bossMark img { position:absolute; top:0; width:54px; height:54px; border-radius:50%; border:2px ridge #ffc975; background:radial-gradient(#a42a1b,#280c09); box-shadow:0 0 10px #ed4c1666,0 2px 6px black; object-fit:cover; object-position:50% 10% }
 .bossMark span { position:absolute; bottom:1px; font:600 11px/1.25 system-ui; white-space:nowrap; color:#ffe2aa; text-shadow:0 1px 2px black; padding:3px 6px; border:1px solid #c88c50; background:linear-gradient(#802a17,#380d08); border-radius:5px }
 .roamingMark { position:relative }
 .roamingMark .bossMark img { border-color:#bd9cde; background:radial-gradient(#653693,#211632); box-shadow:0 0 9px #73459a,0 2px 6px black }
 .roamingMark span { background:linear-gradient(#503667,#23132e); border-color:#ae8ed3; color:#eedbff }
-.skipRoaming { position:absolute; right:calc(100% - 5px); top:4px }
+.skipRoaming { position:absolute; top:100%; right:12px; width:44px; height:44px }
 .skipRoaming svg { background:#150e16dc; border-radius:50%; border:1px solid #b39a7c; width:23px; height:23px; padding:3px }
-.adventure:has(.bossRail) .field .enemy { right:calc(50% - 58px); min-width:124px; max-width:42% }
+.adventure:has(.bossRail:not([inert])) .field .enemy { right:calc(50% - 58px); min-width:124px; max-width:42% }
 .adventure:not(.together) {
   --skill-size:clamp(44px,min(13cqw,6.25cqh),52px);
   --skill-gap:10px;
@@ -45,8 +48,6 @@ main { container-type:size; overflow:hidden }
 .log .entries .row { font-size:12px; color:#f1e5d2; padding:5px 0; border-color:#c8b88838; min-height:36px }
 .log .entries button.row { min-height:44px }
 .log .entries small { display:none }
-.adventure .chat.compact { position:absolute; bottom:var(--chatGap); width:100%; height:var(--chat); min-height:0; padding:4px 12px; background:linear-gradient(#171411cb,#1b1612f5); border-top:1px solid #c09c6559; gap:3px }
-.chat.compact>.row { gap:4px }
 .chat .messages>div { flex-shrink:0 }
 .chat .messages>div:first-child { margin-top:auto }
 .chat .bondHint { color:var(--gold) }
@@ -61,26 +62,7 @@ main { container-type:size; overflow:hidden }
 .bondLevels .row[aria-current] { background:linear-gradient(90deg,#78463577,#98743729); color:#ffdfaa; box-shadow:inset 2px 0 #e9ae91 }
 .bondLevels .row span:nth-last-child(-n+2) { width:74px; text-align:right }
 @media(max-width:355px) { .chat .bond { font-size:11px } .bondLine { gap:3px } .bondLine svg:first-child { display:none } }
-.together:has(.chat.expanded) { --chat:clamp(260px,44cqh,450px); --rear:40% }
-.together:has(.chat.expanded) .field:not(.facing) { height:min(100%,calc((100% - var(--chat) - var(--chatGap) - var(--choiceSpace,0px))*1.6)) }
-.together:has(.chat.expanded) .field.roadside { --choiceSpace:64px; --rear:max(40%,68px); min-height:calc(100% - var(--chat) - var(--chatGap) + 1px) }
-.together:has(.chat.expanded) .field .controls .orb { top:72px }
-.together:has(.chat.expanded) .field .controls>.grow { top:135px }
-.together:has(.chat.expanded) .waypoint { top:135px; padding:2px 5px; font-size:18px }
-.together:has(.chat.expanded) .waypoint small { display:none }
-.together:has(.chat.expanded) .road { object-fit:cover; object-position:50% 54% }
-.together:has(.chat.expanded) :is(.actions,.skillBar) { display:none }
-.adventure .chat.expanded { gap:7px; padding-top:8px; background:linear-gradient(#30261dd9,#1e1915 54%); border-color:var(--metal) }
-.adventure .chat.twilight { background:linear-gradient(#372b45e6,#20192f) }
-.chat.compact.expanded .messages { font-size:14px; gap:8px }
-.chat.compact.expanded .messages>div { padding:7px 10px }
-.chat.compact.expanded .messages small { display:block; margin:2px 0 0; font-size:11px }
-.chat.compact .face { width:36px; height:36px }
-.chat.compact .messages { min-height:0; font-size:12px }
-.chat.compact .messages>div { padding:3px 8px }
-.chat.compact .messages small { font-size:10px; display:inline; margin-left:5px }
-.chat.compact small { font-size:11px }
-.together .actions { bottom:calc(var(--chat) + 38px); right:162px; justify-content:flex-start; gap:3px }
+.together .actions { justify-content:flex-start; gap:3px }
 .together .actions .grow { font-size:12px; padding:4px 6px; gap:4px }
 .together .actions .quick { width:100%; padding-left:0 }
 .together .quick .gold,.together .hint { display:none }
@@ -94,7 +76,6 @@ main { container-type:size; overflow:hidden }
 .runner::before,.rival::before { content:''; position:absolute; left:14%; right:10%; bottom:-3%; height:13%; border-radius:50%; background:radial-gradient(ellipse,#000d,transparent 69%) }
 .runner img,.rival img { position:absolute; width:100%; height:100%; object-fit:contain; object-position:bottom; filter:drop-shadow(1px 3px 2px #05050588) }
 .runner img+img { visibility:hidden }
-.together { --rear:max(40%,calc(var(--chat) + 96px)) }
 .runner.ally { height:14.5%; bottom:var(--rear); filter:brightness(.93) }
 .walking .runner img { animation:stride .42s infinite steps(1),spring .21s infinite ease-in-out }
 .walking .runner img+img { animation-delay:-.21s }
@@ -113,7 +94,6 @@ main { container-type:size; overflow:hidden }
 .roadChoice.hazard b { color:#ffad86 }
 .roadChoice button { min-width:28%; border-color:#bb935a; min-height:46px; padding-inline:16px; font-size:16px }
 .roadChoice button+button { min-width:47% }
-.together .roadChoice { bottom:calc(var(--chat) + var(--chatGap) + 3px) }
 .adventure:has(.roadChoice) .log { width:100%; padding-inline:16px }
 .field.winding .rival img { animation:drawBack .38s ease-out both; transform-origin:50% 90% }
 .warning { position:absolute; left:32%; bottom:36%; transform:translateX(-50%); width:32%; height:4%; border-radius:50%; border:2px solid #fc7758; box-shadow:0 0 16px #ff351caa,inset 0 0 10px #ff351c; animation:targeting .38s both }
@@ -177,14 +157,10 @@ main { container-type:size; overflow:hidden }
 .controls .tile:first-child { --angle:45deg; width:calc(var(--skill-size) + var(--main-extra)); height:calc(var(--skill-size) + var(--main-extra)) }
 .controls .tile:nth-child(2) { --angle:90deg }
 .controls .tile:last-child { --angle:0deg }
-.adventure:not(.together) .controls .tile:first-child.queued b { bottom:80%; right:80% }
-.adventure:not(.together) .controls .tile:last-child.queued b { bottom:auto; right:calc(100% + 6px) }
-.together .controls .skillBar { --skill-size:45px; --main-extra:0px; width:auto; height:auto; gap:6px; right:10px; bottom:calc(var(--chat) + 38px) }
 .skillBar .art,.skillBar .cd { border-radius:50% }
 .skillBar .art { max-width:100%; height:auto }
-.skillBar .tile:has(.art):not(:has(.cd)) { border-color:#ecc67e; box-shadow:0 0 12px #efaf4f66 }
-.skillBar .tile.queued { outline:2px solid #ffe7a5; outline-offset:2px }
-.queued b { position:absolute; bottom:103%; font:600 11px system-ui; padding:2px 6px; background:#ebc886; color:#281904; border-radius:4px }
+.skillBar .tile:enabled:has(.art) { border-color:#ecc67e; box-shadow:0 0 12px #efaf4f99 }
+.skillBar .tile:disabled:has(.cd) { opacity:1 }
 @keyframes stride { 0%,100% { visibility:visible } 50% { visibility:hidden } }
 @keyframes spring { 50% { transform:translateY(-4px) } }
 @keyframes approach { from { transform:translate(-80%,-23%) scale(.46); opacity:.3 } }
@@ -316,7 +292,7 @@ main { container-type:size; overflow:hidden }
 .sheet:has(.chat) .body { flex:1; min-height:0; padding:8px 12px calc(10px + var(--safe)) }
 .sheet .chat { flex:1; height:auto; min-height:0 }
 .sheet .chat .messages { min-height:0 }
-.chat.expanded .messages,.sheet .chat .messages { border-radius:6px; background:linear-gradient(#201b179e,#191612d9),url('/art/land0.webp') center 50%/cover; padding:6px }
+.trailChat .messages,.sheet .chat .messages { border-radius:6px; background:linear-gradient(#201b179e,#191612d9),url('/art/land0.webp') center 50%/cover; padding:6px }
 .shade:not([hidden]):has(.encounter:not(.fullscreen)) { padding:0 12px calc(15px + var(--safe)); background:linear-gradient(#09050522 32%,#0e09046e 76%) }
 .sheet.encounter:not(.fullscreen) { border:1px solid #c19b60; border-radius:12px; background:linear-gradient(145deg,#282116ed,#100f0df7); max-height:55%; box-shadow:0 0 25px #070402c9,0 0 12px #ffe4b244; animation:arrival .32s ease-out }
 .encounter:not(.fullscreen) header { min-height:46px; padding-block:0; background:#c4882410 }
@@ -389,25 +365,14 @@ main:has(.faceOff) .adventure { height:calc(100% + var(--nav)) }
   .photoWall { margin-top:5px }
   .adventure .route { width:52% }
   .adventure:not(.together) .actions { bottom:calc(var(--arc-bottom) + var(--arc-size) + var(--skill-gap)) }
-  .together .actions { bottom:calc(var(--chat) + 38px) }
   .together .controls .skillBar { gap:4px }
   .ribbon { bottom:28% }
   .challengeTitle .tile { width:50px; height:50px }
   .report { gap:7px }
 }
-@container (min-height:681px) {
-  .together:has(.chat.expanded):has(.roadChoice) { --chat:calc(min(44cqh,450px) - 64px) }
-}
-@container (max-height:680px) {
-  .together:has(.chat.expanded) :is(.hud,.route,.bossRail,.controls,.enemy,.cast,.bondHint) { display:none }
-  .together:has(.chat.expanded) .waypoint { top:4px; font-size:16px }
-}
 @container (max-height:575px) {
-  .pages:has(.chat.expanded) { height:100% }
-  .pages:has(.chat.expanded)~nav { display:none }
-  .together:has(.chat.expanded) { height:100%; --chat:clamp(205px,59cqh,300px); --chatGap:var(--safe) }
-  .adventure .chat.expanded { padding-top:4px; gap:3px }
-  .chat.compact.expanded .messages>div { padding:4px 8px }
+  .pages:has(.adventureTrail) { height:100% }
+  .pages:has(.adventureTrail)~nav { display:none }
   .sheet .chat { gap:4px }
 }
 .reduced .runner img+img,.reduced .impact i,.reduced .strike i { display:none }

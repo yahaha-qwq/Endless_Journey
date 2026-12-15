@@ -1,12 +1,13 @@
-import {useState} from 'react'
+import {useState,type RefObject} from 'react'
 import {ChevronRight,Skull,X} from 'lucide-react'
-import {colors,events,foes,gate,quests,range,rarities,script,zones} from '../config.ts'
-import {busy,buyItem,challengeMilestone,challengeRoaming,enemy,enterRefuge,finishEvent,ready} from '../engine/adventure.ts'
+import {colors,events,foes,gate,quests,range,rarities,zones} from '../config.ts'
+import {busy,buyItem,challengeMilestone,challengeRoaming,enemy,finishEvent,ready,release} from '../engine/adventure.ts'
 import {claim,describe,progress,xpNeeded} from '../engine/model.ts'
 import {equip,equipmentChange,findItem,formatBonus,price} from '../engine/growth.ts'
 import {art,dateTime,Icon,Meter,number,Options,Portrait,useGame} from './common.tsx'
-import {inspect,Skills} from './records.tsx'
-import {Chat} from './social.tsx'
+import {inspect} from './records.tsx'
+import {Lesson,Opening,Pilot} from './pilot.tsx'
+import {Chat,ChatPreview} from './social.tsx'
 import {Scene} from './battle.tsx'
 import {Shop} from './shop.tsx'
 
@@ -33,16 +34,17 @@ function Boss(){
 }
 function BossRail(){
   const {game}=useGame()
-  if(busy(game)||game.encounter||game.battleReport)return null
+  const blocked=busy(game)||!!game.encounter||!!game.battleReport
   const milestone=ready(game)
   if(!milestone&&!game.roaming)return null
   const roaming=enemy(game,'roaming')
-  return <aside className="bossRail" aria-label="Available bosses">
-    {milestone&&<button key="milestone" className="plain bossMark" aria-label={game.failed?'Retry Boss':'Challenge Boss'} onClick={()=>challengeMilestone(game)}>
+  const mark=(at?:number)=>at!==undefined&&game.now-at<650?'plain bossMark discovered':'plain bossMark'
+  return <aside className="bossRail" aria-label="Available bosses" inert={blocked} aria-hidden={blocked}>
+    {milestone&&<button key="milestone" className={mark(game.milestoneAt)} aria-label={game.failed?'Retry Boss':'Challenge Boss'} onClick={()=>challengeMilestone(game)}>
       <img src={art('foe',6+game.stage%3)} alt=""/><span>{game.failed?'Retry':'Boss ready'}</span>
     </button>}
     {game.roaming&&<div key="roaming" className="roamingMark">
-      <button className="plain bossMark" aria-label="Challenge Wandering Boss" title={`${foes[roaming.index]} · ${roaming.max} HP · Up to Unique`} onClick={()=>challengeRoaming(game)}>
+      <button className={mark(game.roamingAt)} aria-label="Challenge Wandering Boss" title={`${foes[roaming.index]} · ${roaming.max} HP · Up to Unique`} onClick={()=>challengeRoaming(game)}>
         <img src={art('foe',roaming.index)} alt=""/><span>Wandering</span>
       </button>
       <button className="plain skipRoaming" aria-label="Skip Wandering Boss" onClick={()=>game.roaming=false}><X size={13}/></button>
@@ -83,48 +85,68 @@ function RoadChoice(){
   const {id,kind,approach}=game.encounter!
   const threat=kind===2
   const act=()=>{
-    if(kind===3||kind===4)enterRefuge(game,id)
-    else if(kind===1)open('Traveling Merchant',()=> <Merchant id={id}/>,'merchant')
+    if(kind===1)open('Traveling Merchant',()=> <Merchant id={id}/>,'merchant')
     else finishEvent(game,id)
   }
   return <div className={`roadChoice ${threat?'hazard':''}`}>
     {approach>0?<b role="status">{threat?'Danger · ':''}{events[kind]} ahead</b>:<>
-      <button onClick={()=>finishEvent(game,id,true)}>Skip</button>
-      <button className={threat?'dangerBtn':'primary'} onClick={act}>{['Open chest','Trade','Challenge','Enter Campfire','Enter Tavern'][kind]}</button>
+      {game.journey.guide!=='chest'&&<button onClick={()=>finishEvent(game,id,true)}>Skip</button>}
+      <button className={threat?'dangerBtn':'primary'} onClick={act}>{['Open chest','Trade','Challenge'][kind]}</button>
     </>}
   </div>
 }
-export function Adventure({reading}:{reading:boolean}){
+export function Adventure({reading,trail}:{reading:boolean,trail:RefObject<HTMLDivElement|null>}){
+  const [chatInView,setChatInView]=useState(false)
   const ui=useGame(), {game,open,go}=ui
   const {level,wallet,stage,party}=game
   const pending=game.encounter
   const previous=stage?gate(stage-1):0
   const claimable=quests.some((_,index)=>progress(game,index).ready)
   const boss=()=>open('Milestone Boss',()=> <Boss/>,'encounter')
-  const tutorial=!game.skipped&&game.clock<script[script.length-1]&&!party&&!game.quick.length&&!pending&&!ready(game)&&!game.roaming
-  return <div className={'adventure '+(party?'together':'')}>
-    <header className="hud row">
+  const step=game.journey.guide
+  if(step==='story')return <Opening/>
+  const locked=step!=='done'&&step!=='road'
+  function scrollToChat(show:boolean){
+    const view=trail.current
+    if(!view)return
+    if(!show&&document.activeElement instanceof HTMLInputElement)document.activeElement.blur()
+    release(game)
+    view.scrollTo({top:show?view.clientHeight:0})
+  }
+  const battle=<div className={'adventure '+(party?'together':'')} data-step={step==='chest'&&pending&&!pending.approach?'open':step}>
+    <header inert={step!=='done'||busy(game)} className="hud row">
       <button className="plain" aria-label="Hero details" onClick={()=>go(2)}><Portrait avatar={game.avatar}/></button>
       <div className="grow"><div className="row"><h3 className="grow ellipsis">{game.name}</h3><small className="gold">Lv. {level}</small></div><Meter value={wallet.xp} max={xpNeeded(level)}/><small>EXP {wallet.xp} / {xpNeeded(level)}</small></div>
       <b className="gold row"><Icon id={13} size={23}/>{number(wallet.gold)}</b>
       <button className="plain shortcut" onClick={()=>open('Quests',()=> <Quests/>)}><Icon id={21} size={32}/>Quest{claimable&&<em>!</em>}</button>
       <button className="plain shortcut" onClick={()=>open('Shop',()=> <Shop/>,'shop')}><Icon id={14} size={32}/>Shop</button>
     </header>
-    <button className="route plain" onClick={boss} disabled={busy(game)}><div className="row"><h2 className="grow">{zones[stage%3]}</h2><small>T{stage+1}</small><b className="gold">{game.miles.toFixed(1)} mi</b></div>
+    <button className="route plain" onClick={boss} disabled={busy(game)||step!=='done'}><div className="row"><h2 className="grow">{zones[stage%3]}</h2><small>T{stage+1}</small><b className="gold">{game.miles.toFixed(1)} mi</b></div>
       <Meter value={game.miles-previous} max={gate(stage)-previous}/>
       <div className="row"><Skull size={16}/><span className="grow">{foes[6+stage%3]}</span>{gate(stage)} mi <ChevronRight size={16}/></div>
     </button>
     <BossRail/>
     <Scene/>
-    {pending?<RoadChoice/>:<div className="actions">
-      <QuickEquip/>
-      {tutorial&&<button className="hint grow" onClick={()=>game.level>=2?open('Skills',()=> <Skills/>):open('Quests',()=> <Quests/>)}><Icon id={20} size={30}/>{game.level>=2?'Upgrade skills in Records':'Auto battle is on · View quests'}<ChevronRight size={16}/></button>}
-    </div>}
-    {party?<Chat who={party.who} reading={reading} compact/>:<section className="log"><div className="row"><h3 className="grow">Journey Log</h3><small>{game.counts.kills||0} slain · {game.total.toFixed(1)} mi</small></div>
+    <Pilot/>
+    <Lesson/>
+    {pending?<RoadChoice/>:!locked&&!busy(game)&&<div className="actions"><QuickEquip/></div>}
+    {party?<ChatPreview who={party.who} open={()=>scrollToChat(true)}/>:<section inert={locked||busy(game)} className="log"><div className="row"><h3 className="grow">Journey Log</h3><small>{game.counts.kills||0} slain · {game.total.toFixed(1)} mi</small></div>
       <div className="entries">{game.log.map(entry=>{
         const item=entry.item&&findItem(game,entry.item)
         const content=<><Icon id={entry.icon} size={24}/><span className="grow" style={{color:colors[entry.quality??-1]}}>{entry.text}</span><small>{dateTime(entry.time)}</small></>
         return item?<button className="plain row" key={entry.id} onClick={()=>inspect(ui,item.id)}>{content}</button>:<div className="row" key={entry.id}>{content}</div>
       })}</div></section>}
+  </div>
+  if(!party)return battle
+  return <div className="adventureTrail" ref={trail} onScroll={event=>{
+    const view=event.currentTarget
+    const visible=view.scrollTop>=view.clientHeight*.65
+    if(visible===chatInView)return
+    if(visible)release(game)
+    else if(document.activeElement instanceof HTMLInputElement)document.activeElement.blur()
+    setChatInView(visible)
+  }}>
+    {battle}
+    <Chat key={party.start} who={party.who} reading={reading&&chatInView} backToBattle={()=>scrollToChat(false)}/>
   </div>
 }

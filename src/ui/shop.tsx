@@ -1,5 +1,6 @@
 import {useState} from 'react'
-import {classes,colors,cosmetics,currency,loot,range,rarities,skillOdds,tuning} from '../config.ts'
+import {classes,colors,cosmetics,currency,loot,range,rarities,skillOdds,tavernRules,tuning} from '../config.ts'
+import {tavernBalance} from '../engine/social.ts'
 import {draw} from '../engine/growth.ts'
 import {day,grant,notice} from '../engine/model.ts'
 import {Icon,number,Options,Portrait,useGame} from './common.tsx'
@@ -8,9 +9,9 @@ import {inspect} from './records.tsx'
 
 const balances=[['gold',13],['weapons',22],['skills',21],['essence',24]] as const
 
-export function Shop(){
+export function Shop({initial=0}:{initial?:number}){
   const ui=useGame(),{game,open,close,confirm}=ui
-  const [section,pick]=useState(0),[special,select]=useState(0)
+  const [section,pick]=useState(initial),[special,select]=useState(0)
   const active=game.pass>game.now,claimed=game.dailyPass===day(game.now)
   const pool=section===1?0:1+special
   const tickets=pool?'skills':'weapons'
@@ -34,7 +35,8 @@ export function Shop(){
     <Options labels={['Weekly Pass','Weapons','Skills','Gold','Gifts','Cosmetics']} active={section} select={pick}/>
     {section===0&&<><div className="card row sun"><Icon id={22} size={80}/><div><h2>Weekly Pass</h2><small>{active?'Active until '+new Date(game.pass).toLocaleString():game.pass?'Expired':'7 days · No renewal'}</small></div></div>
       <p>Immediately receive {tuning.passGold} Gold and {tuning.passWeapons} Weapon Tickets. Collect {tuning.dailyTickets} Skill Tickets daily.</p><p>+{tuning.passBonus}% battle EXP and Gold · Sunsteel card frame during pass.</p>
-      {active?<button disabled={claimed} className="primary" onClick={()=>{if(game.pass<=game.now||game.dailyPass===day(game.now))return;game.dailyPass=day(game.now);grant(game,{skills:tuning.dailyTickets});notice(game,'Daily tickets added')}}>{claimed?'Claimed today':'Claim daily tickets'}</button>:<button className="primary" onClick={()=>buy('Weekly Pass',()=>{if(game.pass>game.now)return;game.pass=game.now+tuning.passDays*86400000;grant(game,{weapons:tuning.passWeapons,gold:tuning.passGold})})}>Activate · $4.99</button>}</>}
+      <p className="gold">{tavernRules.pass} daily Tavern refreshes instead of {tavernRules.daily}. Today: {tavernBalance(game).free} free left · {game.journey.paid} extra.</p>
+      {active?<button disabled={claimed} className="primary" onClick={()=>{if(game.pass<=game.now||game.dailyPass===day(game.now))return;game.dailyPass=day(game.now);grant(game,{skills:tuning.dailyTickets});notice(game,'Daily tickets added')}}>{claimed?'Claimed today':'Claim daily tickets'}</button>:<button className="primary" onClick={()=>buy(`Weekly Pass · $4.99 · ${tavernRules.pass} Tavern refreshes per day`,()=>{if(game.pass>game.now)return;game.pass=game.now+tuning.passDays*86400000;grant(game,{weapons:tuning.passWeapons,gold:tuning.passGold})})}>Activate · $4.99</button>}</>}
     {(section===1||section===2)&&<>{!!pool&&<Options labels={['General','Class']} active={special} select={select}/>}
       <div className="card row"><Icon id={pool?20:game.role} size={80}/><div><h3>{pool===1?'General':classes[game.role].name} {pool?'Skills':'Weapons'}</h3><small>{pool?'Duplicates → Essence':`Item Level ${range(game.stage).join('–')}`}</small></div></div>
       <button onClick={()=>open('Probabilities',()=> <>{(pool?skillOdds:loot.weapon.weights).map((rate,index)=>rate>0&&<div key={index} style={{color:colors[index]}}>{rarities[index]} · {rate}%</div>)}<small>Independent draws. No pity guarantee. {pool?'Eight skills with equal chances.':''}</small></>)}>View probabilities</button>

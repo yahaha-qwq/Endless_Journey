@@ -1,10 +1,11 @@
 import {useState} from 'react'
-import {Settings,ChevronRight,FlaskConical} from 'lucide-react'
-import {bondStep,classes,colors,events,foes,gate,profiles,progression,rarities,sets,setSlots,slots,statNames,zones} from '../config.ts'
-import {busy,encounter,ready} from '../engine/adventure.ts'
+import {Settings,ChevronRight,FlaskConical,RotateCcw} from 'lucide-react'
+import {bondStep,classes,colors,controls,events,foes,gate,profiles,roadEvents,rarities,sets,setSlots,slots,statNames,tavernRules,zones} from '../config.ts'
+import {busy,encounter,ready,skipGuide} from '../engine/adventure.ts'
 import {assign,cost,createItem,equip,equipmentChange,findItem,formatBonus,movable,price,receive,sell,skill,skillIcon,skillName,skillType,slotType,stats,upgrade} from '../engine/growth.ts'
-import {grant,notice,type Response} from '../engine/model.ts'
-import {bond,bondPerks,incoming,left,respond,settle} from '../engine/social.ts'
+import {grant,notice,xpNeeded,type Response} from '../engine/model.ts'
+import {bond,bondPerks,canVisit,incoming,left,respond,settle,tavernBalance,visit} from '../engine/social.ts'
+import {startTopic} from '../engine/dialogue.ts'
 import {art,Icon,Portrait,Tile,time,useGame,type UI} from './common.tsx'
 
 export function inspect(ui:UI,id:number){
@@ -35,22 +36,37 @@ function Detail({id}:{id:number}){
       <button disabled={!movable(game,item)} onClick={()=>confirm(`${series!==undefined||item.rarity>=2?'Protected gear. ':''}Sell 1 ${item.name} for ${price(item)} Gold?`,()=>{sell(game,[item]);close()},'Sell')}>Sell</button></div>
   </>
 }
-function Inventory({initial=-1}:{initial?:number}){
+export function Inventory({initial=-1}:{initial?:number}){
   const ui=useGame(),{game,confirm}=ui
   const [slot,filterSlot]=useState(initial),[quality,filterQuality]=useState(-1)
   const items=game.bag.filter(item=>(slot===-1||slot===item.slot)&&(quality===-1||quality===item.rarity)).sort((first,second)=>second.rarity-first.rarity||first.slot-second.slot)
   const sale=items.filter(item=>movable(game,item)&&item.rarity<2&&item.setId===undefined)
   const gold=sale.reduce((sum,item)=>sum+price(item),0)
+  if(game.journey.guide==='gear'){
+    const item=findItem(game,game.journey.weaponId)??findItem(game,game.quick.find(id=>findItem(game,id)?.slot===0)??0)??game.bag[0]
+    return <><small className="ornament">First equipment · {rarities[item.rarity]} · Lv. {item.itemLevel}</small><h2 style={{color:colors[item.rarity]}}>{item.name}</h2>
+      <div className="card row" style={{borderColor:colors[item.rarity]}}><Icon id={item.baseId} size={60}/><div><b>{formatBonus(item.baseStats)}</b>{item.affixes.map(affix=><small key={affix[0]}>{formatBonus(affix)}</small>)}</div></div>
+      <p>Your weapon adds damage to every strike. Better finds appear as Quick Equip on the road.</p>
+      <button className="primary lessonTarget" onClick={()=>{equip(game,item);ui.close()}}>Equip {item.name}</button></>
+  }
   return <><div className="row">{[slots,rarities].map((options,index)=><select key={index} aria-label={index?'Quality':'Slot'} className="grow" value={index?quality:slot} onChange={event=>(index?filterQuality:filterSlot)(+event.target.value)}><option value={-1}>{index?'All qualities':'All slots'}</option>{options.map((label,value)=><option key={label} value={value}>{label}</option>)}</select>)}</div>
     <button disabled={!sale.length} onClick={()=>confirm(`Sell ${sale.length} Common or Magic items for ${gold} Gold? Equipped, locked and set items are protected.`,()=>sell(game,sale),'Sell')}>Sell low quality · {sale.length} items · {gold} G</button>
     <small>{items.length} items · S = Set · ✓ Equipped</small>
     <div className="grid">{items.map(item=><Tile key={item.id} item={item} action={()=>inspect(ui,item.id)}/>)}</div>{!items.length&&<p>No matching equipment.</p>}</>
 }
 export function Skills({initial=0}:{initial?:number}){
-  const {game}=useGame()
+  const {game,close}=useGame()
   const [selected,pick]=useState(initial)
   const id=game.loadout[selected],level=game.levels[selected],fee=cost(level)
   const reason=id<0?'Equip a skill first':level>=game.level?'Reach hero level '+(level+1):game.wallet.gold<fee.gold||game.wallet.essence<fee.essence?'Not enough Gold or Essence':''
+  const first=game.journey.guide==='core'
+  if(first||game.journey.guide==='upgrade')return <>
+    <small className="ornament">{first?'Core slot · Empty':'Core slot · Lv. 1'}</small>
+    <div className="card row"><Icon id={skillIcon(game,0)} size={64}/><div><h2>{skillName(game,0)}</h2><p>{skill(game,0,0).desc}</p></div></div>
+    <p>{first?'Your core skill powers your basic attack. Equip it to begin.':'Upgrade this slot to make every basic attack stronger.'}</p>
+    {!first&&<small>{game.wallet.gold} Gold · {game.wallet.essence} Essence available</small>}
+    <button className="primary lessonTarget" onClick={()=>{if(first)assign(game,0,0);else upgrade(game,0);close()}}>{first?`Equip ${skillName(game,0)}`:`Upgrade · ${fee.gold} G + ${fee.essence} Essence`}</button>
+  </>
   return <><div className="gold">{game.wallet.gold} Gold · {game.wallet.essence} Skill Essence</div>
     <div className="loadout">{game.loadout.map((move,index)=><button className="tile" key={index} aria-pressed={index===selected} aria-label={`${slotType(index)} slot ${index}`} onClick={()=>pick(index)}>
       {move<0?'+':<Icon id={skillIcon(game,move)} size={32}/>}<span>{slotType(index)} {game.levels[index]}</span></button>)}</div>
@@ -67,12 +83,24 @@ function Debug(){
   const party=game.party
   const blocked=!!(game.refuge||game.encounter||game.offline||game.settlement||game.battleReport||busy(game))
   return <><small>Demo data · Changes affect this local save.</small>
+    <RestartDemo/>
     <h3>Journey</h3><div className="debugActions">
-      <button disabled={blocked||game.skipped} onClick={()=>{game.skipped=true;game.intro=events.length;game.nextEvent=game.clock+progression.eventMin;go(1)}}>Skip tutorial</button>
-      <button disabled={blocked||ready(game)} onClick={()=>{game.total+=gate(game.stage)-game.miles;game.miles=gate(game.stage);go(1)}}>Boss ready</button>
+      <button disabled={game.journey.guide==='done'||busy(game)} onClick={()=>{skipGuide(game);go(1)}}>Skip tutorial</button>
+      <button disabled={blocked||ready(game)||game.journey.guide!=='done'} onClick={()=>{game.total+=gate(game.stage)-game.miles;game.miles=gate(game.stage);go(1)}}>Boss ready</button>
       <button onClick={()=>{grant(game,{xp:1000,gold:800,essence:30});notice(game,'Growth granted')}}>Grant growth</button>
     </div>
-    <h3>Force encounter</h3><div className="twos">{events.map((label,kind)=><button key={label} disabled={blocked||kind===5&&game.roaming||(!!party||!!game.invitations.length)&&[3,4].includes(kind)} onClick={()=>{if(encounter(game,kind))go(1)}}>{label}</button>)}</div>
+    <small>Guide: {game.journey.guide} · Walk {game.journey.autoWalk?'on':'off'} · Battle {game.journey.autoBattle?'on':'off'}</small>
+    <div className="twos">{[controls.walk,controls.battle].map(level=><button key={level} disabled={game.level>=level||game.journey.guide!=='done'} onClick={()=>{while(game.level<level)grant(game,{xp:xpNeeded(game.level)-game.wallet.xp})}}>Reach Lv. {level}</button>)}
+      <button disabled={blocked||game.journey.guide!=='done'} onClick={()=>{game.stage=1;game.miles=gate(1);game.failed=false;go(1)}}>Second boss</button>
+      <button onClick={()=>{if(visit(game))go(1)}} disabled={!canVisit(game)}>Open tavern</button></div>
+    <h3>Force encounter</h3><div className="twos">{roadEvents.map(kind=><button key={kind} disabled={blocked||game.journey.guide!=='done'||kind===5&&game.roaming} onClick={()=>{if(encounter(game,kind))go(1)}}>{events[kind]}</button>)}</div>
+    <small>Refreshes: {tavernBalance(game).free} free · {game.journey.paid} extra</small>
+    <div className="twos"><button onClick={()=>game.journey.used=tavernBalance(game).limit}>Exhaust free</button><button onClick={()=>game.journey.used=0}>Refill free</button>
+      <button onClick={()=>game.journey.paid+=tavernRules.pack}>+{tavernRules.pack} extra</button><button onClick={()=>game.pass=game.pass>game.now?0:game.now+604800000}>Pass: {game.pass>game.now?'on':'off'}</button>
+      <button onClick={()=>{game.journey.replies=!game.journey.replies;game.journey.queue=[]}}>Replies: {game.journey.replies?'on':'off'}</button>
+      <button disabled={!party} onClick={()=>{if(party){party.lastTopic=game.now-46000;party.topics=0;startTopic(game,'win')}}}>Victory topic</button>
+      {party&&<button disabled={bond(game).full} onClick={()=>{party.talk+=bondStep;party.unlockedLevel=bond(game).level}}>Bond +1 level</button>}
+    </div>
     <h3>Companion simulator</h3>
     {game.invitations.map(({who,accepted})=><div className="row" key={who}><b className="grow">{profiles[who].name}</b>{accepted?<span className="green">Matched</span>:<><button onClick={()=>respond(game,who,'Accept')}>Accept</button><button onClick={()=>respond(game,who,'Decline')}>Decline</button></>}</div>)}
     {party&&<><form className="row" onSubmit={event=>{event.preventDefault();incoming(game,party.who,text)}}><input aria-label="Simulated reply" maxLength={300} value={text} onChange={event=>type(event.target.value)}/><button disabled={!text.trim()}>Reply</button></form><div className="twos"><button disabled={left(game)<=15} onClick={()=>party.end=game.now+15000}>15s left</button><button onClick={()=>{settle(game);go(1)}}>Partner leaves</button></div></>}
@@ -82,6 +110,16 @@ function Debug(){
     <details className="debugDetails"><summary>Gift receipts</summary><small>Demo gifts · No cash value</small>{game.chats.map((chat,index)=><small key={index}>{profiles[index].name} · {chat.filter(message=>message.gift).map(message=>message.text).join(', ')||'None'}</small>)}</details>
     <h3>Force drop</h3><div className="twos">{rarities.map((label,quality)=><button key={label} style={{color:colors[quality]}} onClick={()=>receive(game,createItem(game,'weapon',0,quality))}>{label}</button>)}<button onClick={()=>{for(const slot of setSlots)receive(game,createItem(game,'chest',slot,2,0));notice(game,'Guardian set added')}}>Guardian × 6</button></div>
   </>
+}
+function RestartDemo(){
+  const {confirm,reset}=useGame()
+  return <button className="restartDemo" onClick={()=>confirm(
+    'Erases this local hero, all progress, inventory, relationships and voice notes. Simulated purchases reset. Start again from onboarding with the current configuration?',
+    reset,
+    'Start over',
+  )}>
+    <RotateCcw/><span><b>Start over from onboarding</b><small>Clears this browser’s progress and voice notes</small></span>
+  </button>
 }
 export function DebugDock(){
   const {game,save}=useGame()

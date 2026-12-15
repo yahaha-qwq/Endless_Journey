@@ -1,5 +1,5 @@
 import {useEffect,useRef} from 'react'
-import {sceneTiming,travelSpeed} from '../config.ts'
+import {sceneTiming,training,travelSpeed} from '../config.ts'
 import {art,useGame} from './common.tsx'
 import {landmarks,loadLandmark} from './landmarks.ts'
 
@@ -109,8 +109,8 @@ export function Road(){
     mist.addColorStop(.5,fog+'87')
     mist.addColorStop(1,fog+'00')
     let texture:HTMLCanvasElement|undefined,frame=0
-    const units=()=>pace/travelSpeed(game.stage)
-    let from=game.total*units(),target=from,started=game.now,previous=NaN,lastKind:number|undefined
+    const units=()=>pace/travelSpeed(game.stage,game.journey.guide!=='done')
+    let from=game.total*units(),target=from,started=game.now,previous=NaN,lastKind:number|undefined,lastLane=0
     const paint=()=>{
       frame=requestAnimationFrame(paint)
       if(!panorama.naturalWidth||!verge.naturalWidth)return
@@ -123,14 +123,16 @@ export function Road(){
       }
       const distance=still?0:from+(target-from)*clamp((Date.now()-started)/125)
       const event=game.encounter,kind=event?.kind??game.passedSite?.kind
-      if(!dirty&&previous===distance&&lastKind===kind)return
+      const lane=still?0:game.journey.lane
+      if(!dirty&&previous===distance&&lastKind===kind&&lastLane===lane)return
+      lastLane=lane
       previous=distance
       lastKind=kind
       dirty=false
       texture??=paving(panorama,zone)
       const camera=distance-follow
       const heading=(track(distance+3)-track(distance-3))/6
-      const cameraSide=track(distance)-heading*follow
+      const cameraSide=track(distance)-heading*follow+lane*.22
       const project=(depth:number,offset=0)=>wide*(.5-heading+(track(camera+depth)+offset-cameraSide)/depth)
       const far=30
       const seam=skyline+eye/far
@@ -175,7 +177,10 @@ export function Road(){
         if(horizontal+across*.5<0||horizontal-across*.5>wide)continue
         context.save()
         context.globalAlpha=clamp((far-depth)/17)*clamp((depth-1.7)/.95)
-        if(prop.site!==undefined)context.globalAlpha*=clamp((follow+stopAhead+pace*sceneTiming.approach-depth)/2.8)
+        if(prop.site!==undefined){
+          const approach=game.journey.guide==='chest'?training.approach:sceneTiming.approach
+          context.globalAlpha*=clamp((follow+stopAhead+pace*approach-depth)/Math.min(2.8,pace*approach*.65))
+        }
         context.translate(horizontal,high*(skyline+eye/depth))
         drawProp(context,prop,across)
         context.restore()

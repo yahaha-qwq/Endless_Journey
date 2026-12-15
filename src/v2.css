@@ -1,0 +1,235 @@
+.heroTitle small { margin:8px auto 0; max-width:340px; padding-inline:12px; text-wrap:balance; color:#d7c3a6 }
+.heroTitle { background:linear-gradient(transparent,#100d09e3 45%,#16130f) }
+.chosen { bottom:20%; height:62% }
+.opening { position:absolute; inset:0; width:100%; height:var(--height); overflow:hidden; background:#0b0b0a; z-index:2; text-align:center }
+.opening img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; animation:storyPan 7s ease-out both }
+.storyWords { position:absolute; inset:auto 0 0; display:grid; gap:18px; padding:26% 8% calc(11cqh + var(--safe)); font:17px/1.55 Georgia,serif; background:linear-gradient(transparent,#130f0aea 32%,#0e0e0d 94%); text-shadow:0 2px 5px #000; text-wrap:balance; animation:reveal .45s ease-out }
+.storyWords strong { color:#ffe1a1; font:32px/1.1 Georgia,serif }
+.storyWords small { margin-top:10px; text-transform:uppercase; font:11px system-ui; letter-spacing:2px; color:#e7c895 }
+.storyTime { position:absolute; bottom:var(--safe); height:2px; background:#c69246; box-shadow:0 0 8px #f19329; transition:width .13s linear }
+@keyframes storyPan { from { transform:scale(1.04); opacity:.3 } to { transform:scale(1.17) } }
+
+.adventure { --log:clamp(90px,13cqh,122px); --pad:calc(var(--log) + 14px); --diameter:clamp(68px,19cqw,82px); --radius:calc(var(--diameter) + 4px); --skill:clamp(44px,12cqw,52px); --stick:clamp(94px,26cqw,112px) }
+.adventure .log,.adventure:has(.roadChoice) .log { width:100%; height:var(--log); padding:5px 14px 10px; background:linear-gradient(#100f0b55,#100f0bec 66%) }
+.log .entries { padding-bottom:18px; mask-image:linear-gradient(#000 70%,transparent) }
+.log .entries .row { align-items:center; text-align:left; padding:3px 0 }
+.log .entries .row .grow { overflow-wrap:anywhere }
+.adventure .hud { z-index:1 }
+.adventure .field .controls .orb { top:74px; left:11px; width:55px; height:55px }
+.field .controls .orb b { line-height:1.1; font-size:15px }
+.field .controls .orb small { white-space:nowrap; font-size:9px; line-height:1.25; letter-spacing:-.2px }
+.autoSwitches { position:absolute; left:72px; top:78px; display:flex; gap:4px }
+.autoSwitches button { background:#0c0d0ce6; text-transform:capitalize; border:1px solid #a88c565e; gap:0; color:#f0dbb9; font:11px/1.15 system-ui; padding:2px; width:clamp(53px,14cqw,61px); border-radius:7px; flex-direction:column }
+.autoSwitches button:disabled { opacity:.92; color:#ccbfaf }
+.autoSwitches button[aria-pressed=true] { border-color:#efc989; color:#ffe1a1; background:linear-gradient(#553615,#302010); box-shadow:0 0 11px #f6bc5144 }
+.autoSwitches button>svg { width:16px; height:16px }
+.autoSwitches small { font-size:10px; display:flex; justify-content:center; gap:2px; color:inherit }
+.autoSwitches small svg { width:10px; height:12px }
+.unlockNote { position:absolute; top:138px; left:10px; max-width:65%; z-index:1; background:#2b1c0def; color:#ffdfa8; font-size:12px; border-color:#c79a5b }
+.adventure .pilot { position:absolute; bottom:var(--pad); left:0; right:0; pointer-events:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+.pilot button { pointer-events:auto; touch-action:none; padding:0; border-radius:50%; text-shadow:0 2px 2px #200b00 }
+.pilot [inert] button,.pilot button:disabled { pointer-events:none }
+.stick,.attackPad { position:absolute; bottom:0 }
+.stick { left:5%; width:var(--stick); height:var(--stick); border:1px solid #b99b69b0; background:radial-gradient(circle,#1c130bb0 36%,#070706a8 38%,#3e301d66 65%,#130e09d9 66%); box-shadow:0 0 0 4px #110a0677,inset 0 0 12px #050302; color:#f7dc9e }
+.stick:before,.stick:after { content:''; position:absolute; background:linear-gradient(transparent 3%,#d8b57e99 4% 9%,transparent 10% 90%,#d8b57e99 91% 96%,transparent 97%); height:100%; width:2px }
+.stick:after { rotate:90deg }
+.stick svg { position:absolute; top:3%; width:21%; height:21% }
+.stick i { position:absolute; width:43%; height:43%; border-radius:50%; border:1px solid #ebca92; background:radial-gradient(circle at 38% 30%,#90744d,#35281a 70%); box-shadow:0 3px 8px #000b,inset 0 0 0 3px #362a1b, inset 0 0 0 4px #a58554; z-index:1 }
+.stick i:after { content:''; position:absolute; inset:35%; transform:rotate(45deg); border:1px solid #ebc682; box-shadow:0 0 6px #ffd49444 }
+.attackPad { right:5%; width:var(--diameter); height:var(--diameter) }
+.strikeButton { position:relative; width:100%; height:100%; flex-direction:column; gap:1px; border:3px ridge #c89b64; background:radial-gradient(ellipse at 50% 75%,#8b291a,#300f0a 67%,#150a05); box-shadow:0 0 0 3px #16100c,inset 0 0 12px #0009; color:#ffe5bb; font:600 13px Georgia,serif }
+.strikeButton svg { width:38%; height:38% }
+.strikeButton .meter { width:48%; height:3px; margin:2px 0 0 }
+.strikeButton.lit { animation:urge 1.1s infinite alternate ease-in-out }
+.strikeButton.lit:active { transform:scale(.96); filter:brightness(1.3) }
+@keyframes urge { 0% { border-color:#bc7b50 } 100% { border-color:#ffdd92; box-shadow:0 0 0 2px #391408,0 0 20px 3px #ff9f30b5,inset 0 0 15px #ec733d99 } }
+.pilot .skillBar { display:block; position:absolute; inset:0; --skill-size:var(--skill) }
+.pilot .skillBar .tile { --angle:45deg; position:absolute; left:calc(50% - var(--radius)*cos(var(--angle))); top:calc(50% - var(--radius)*sin(var(--angle))); translate:-50% -50%; border-color:#d9af77; color:#e6d4b9 }
+.pilot .skillBar .tile:nth-child(2) { --angle:90deg }
+.pilot .skillBar .tile:nth-child(3) { --angle:0deg }
+.adventure:not(.together) .actions { bottom:calc(var(--pad) + var(--radius) + var(--diameter)/2 + var(--skill)/2 + 9px); left:0; right:0; padding:0 12px }
+.adventure .roadChoice { bottom:calc(var(--pad) + 14px); left:calc(6% + var(--stick)); width:calc(91% - var(--stick)); padding:3px; gap:6px; align-items:center; text-align:center }
+.adventure .roadChoice button { padding:4px 10px; font-size:14px }
+.adventure .roadChoice button:only-child { min-width:65% }
+.adventure:has(.roadChoice button) .stick { visibility:hidden }
+.adventure .roadChoice:has(button) { left:0; width:100% }
+.field .lead,.field:is(.walking,.halted) .lead { left:calc(var(--front,46%) + var(--lane) - var(--detour,0%)); transition:bottom .3s,height .3s,left .125s linear }
+.field:is(.walking,.halted) .ally { left:calc(var(--behind,29%) + var(--lane) - var(--detour,0%)*.75); transition:bottom .3s,height .3s,left .15s linear }
+.field.fighting .lead { left:calc(34% + var(--lane)*.55) }
+.field.fighting .ally { left:calc(18% + var(--lane)*.55) }
+.field.fighting .warning { left:calc(34% + var(--lane)*.55) }
+.field.fighting .counter .taken { left:calc(24% + var(--lane)*.55) }
+.field .runner.ally { bottom:36% }
+.field:has(.ally) .runner.lead { bottom:43% }
+.field.facing .runner { opacity:0 }
+
+.guideNote,.trailHint { position:absolute; text-align:center; text-wrap:balance; border:1px solid #bd975c; background:linear-gradient(140deg,#302419f7,#100e0af5); box-shadow:0 7px 25px #0009,inset 0 0 0 3px #1c140c,inset 0 0 0 4px #c09a503d; color:#ffe8c3; animation:arrival .35s ease-out }
+.adventure:has(.guideNote):before { content:''; position:absolute; inset:0; z-index:2; background:radial-gradient(ellipse,#06090857,#030301a1); pointer-events:auto }
+.guideNote { width:82%; top:42%; left:9%; translate:0 -50%; z-index:3; border-radius:10px; padding:17px 18px; display:grid; gap:9px; pointer-events:none }
+.guideNote .ornament { margin:0; font-size:11px; letter-spacing:1.5px }
+.guideNote h2 { font-size:24px }
+.guideNote p { color:#e2d4bc; font-size:14px }
+.guideNote button { pointer-events:auto; margin-top:6px }
+.adventure[data-step=challenge] .guideNote { top:53% }
+.adventure:is([data-step=move],[data-step=chest],[data-step=open]) .guideNote { top:31% }
+.adventure:is([data-step=chest],[data-step=open]) .waypoint { display:none }
+.adventure[data-step=attack] .guideNote { top:14%; padding:11px 13px; gap:5px }
+.adventure[data-step=attack] :is(.hud,.route,.autoSwitches,.controls) { visibility:hidden }
+.adventure:is([data-step=move],[data-step=chest]) .stick,.adventure[data-step=attack] .strikeButton,.adventure[data-step=challenge] .bossMark,.adventure[data-step=open] .roadChoice,.lessonTarget { z-index:4; outline:2px solid #ffe4a5; outline-offset:5px; filter:drop-shadow(0 0 10px #ed942a8c) }
+.adventure[data-step=open] .roadChoice { outline:none }
+.adventure[data-step=open] .roadChoice button { outline:2px solid #ffe4a5; outline-offset:5px }
+.lessonTarget { margin:5px; font-size:16px }
+.trailHint { left:0; width:100%; bottom:calc(var(--log) - 9px); padding:5px 8px; font-size:12px; background:linear-gradient(90deg,transparent,#100c08ed 12% 88%,transparent); pointer-events:none; border:none; box-shadow:none; text-shadow:0 1px 3px #000,0 0 6px #000 }
+.trailHint b { color:#ebc282 }
+.adventure:has(.trailHint) .log { height:calc(var(--log) - 14px) }
+.adventure:has(.trailHint) .pilot { bottom:calc(var(--pad) + 20px) }
+.adventure:has(.trailHint) .actions { margin-bottom:20px }
+
+.adventureTrail { height:100%; overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; scroll-snap-type:y mandatory; scrollbar-width:none }
+.adventureTrail>.adventure,.adventureTrail>.trailChat { height:100%; scroll-snap-align:start; scroll-snap-stop:always }
+.adventureTrail>.adventure { overflow:clip; overscroll-behavior:auto; --pad:84px; --rear:36% }
+.adventureTrail .field:not(.facing) { height:100%; min-height:0 }
+.adventureTrail .chatPreview { position:absolute; bottom:14px; left:10px; width:calc(100% - 20px); height:58px; gap:10px; text-align:left; padding:6px 12px; border:1px solid #aa865672; border-radius:9px; background:linear-gradient(110deg,#281f17ef,#111212eb); box-shadow:0 2px 8px #0006; color:#f5ddb2 }
+.chatPreview .face { width:38px; height:38px }
+.chatPreview .ellipsis { display:block; font-size:13px; color:var(--sub) }
+.chatPreview small { display:inline; color:var(--sub) }
+.chatPreview strong { min-width:20px; padding:2px 5px; text-align:center; background:#963b30; border-radius:14px; font-size:12px; color:#fff }
+.chat.trailChat { min-height:0; padding:0 12px 16px; gap:8px; background:linear-gradient(#241e17,#131311 48%); border-top:1px solid var(--metal) }
+.chat.trailChat.twilight { background:linear-gradient(#372b45,#20192f) }
+.trailChat .backToBattle { color:var(--gold); border-bottom:1px solid #89734e66; flex:none; min-height:44px; font:16px Georgia,serif }
+.trailChat .messages { min-height:0; overscroll-behavior-y:auto; gap:10px; font-size:15px }
+.trailChat .messages>div { padding:8px 12px }
+.trailChat .messages small { margin-top:3px }
+.trailChat .chatHeader,.trailChat .chatCost,.trailChat form { flex:none }
+.trailChat .chatHeader { gap:5px }
+@media(prefers-reduced-motion:no-preference) { main:not(.reduced) .adventureTrail { scroll-behavior:smooth } }
+.together .field:not(.facing) .runner.lead { bottom:36%; height:19% }
+.together .field:not(.facing) .runner.ally { bottom:27%; height:18% }
+.together .field:not(.facing) .rival { bottom:44%; height:18% }
+.together .field.duel:not(.facing) .rival { height:22% }
+.together .field:not(.facing) .enemy { top:max(130px,25%) }
+.together .field .warning { bottom:35% }
+.together .field .counter .taken { top:48% }
+.together .field .controls .orb { top:74px }
+.together .actions { bottom:auto; left:4px; top:138px; right:80px; padding:0 4px }
+.together:has(.actions:not(:empty)) .field .enemy { top:max(181px,32%) }
+.together .quick .gold { white-space:normal; max-width:45px; text-align:center }
+.together .field .waypoint { top:142px }
+.gameSurface { position:relative; height:100% }
+main:has(>.callDock) { --call-inset:calc(48px + var(--top)) }
+.gameSurface:has(+.callDock) { margin-top:var(--call-inset); height:calc(100% - var(--call-inset)); --top:0px; container-type:size }
+.chatHeader>.grow { text-align:left; gap:5px }
+.chat .chatHeader>.grow small { font-size:10px }
+.chat .chatHeader>.grow b,.chat .chatHeader>.grow small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.chat .chatHeader>button:not(.grow) { padding-inline:5px; flex-shrink:0 }
+.chat .messageField { position:relative }
+.chat .messageField input { display:block; padding-right:46px; height:44px; border-radius:12px }
+.chat form .micTrigger { position:absolute; inset:0 0 0 auto; width:44px; padding:0 10px 0 0; justify-content:flex-end; color:#dbc79e }
+.chat form .micTrigger svg { width:21px; height:21px }
+.callScreen,.callDock { position:absolute; z-index:24; left:0; right:0; top:0; text-align:center }
+.callScreen { bottom:0; padding:calc(16px + var(--top)) 16px calc(16px + var(--safe)); background-size:cover; background-position:center; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:clamp(8px,5cqh - 14px,26px); container-type:size; overflow:auto; overscroll-behavior:contain }
+.foldCall { position:absolute; top:calc(6px + var(--top)); right:12px; color:var(--gold) }
+.callIdentity { display:flex; flex-direction:column; align-items:center; gap:clamp(12px,3cqh,24px); max-width:100% }
+.callPortrait { width:clamp(64px,min(60cqw,36cqh - 36px),228px); aspect-ratio:1; flex:none; position:relative; overflow:hidden; border-radius:50%; border:3px double #e4bc79; outline:1px solid #b7895359; outline-offset:6px; box-shadow:0 0 45px #c17b363d,0 5px 26px #080808 }
+.callPortrait img { display:block; width:100%; height:100%; object-fit:cover }
+.callIdentity .ornament { margin-top:4px; letter-spacing:2px }
+.callScreen h1 { margin:7px 0; font-size:clamp(24px,4.6cqh,39px) }
+.callStatus { font-size:16px; color:#bfe6c8 }
+.callScreen .wave { height:32px; gap:3px; color:#edc78c }
+.callScreen .wave i { flex:none; background:currentColor }
+.wave i { width:3px; animation:voiceWave .85s ease-in-out infinite alternate }
+.wave[data-quiet=true] i { animation:none; transform:scaleY(.22); opacity:.55 }
+@keyframes voiceWave { from { transform:scaleY(.24) } to { transform:scaleY(1.16) } }
+.callButtons { --key-size:clamp(48px,min(18cqw,11cqh),64px); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:min(100%,312px); gap:8px }
+.callButtons button { flex-direction:column; gap:8px; padding:0; background:none; border:0; box-shadow:none; font-size:13px }
+.callButtons svg { width:var(--key-size); height:var(--key-size); padding:calc(var(--key-size) / 2 - 13px); border-radius:50%; border:1px solid var(--metal); background:linear-gradient(#39342d,#211e1a) }
+.callButtons [aria-pressed=true] svg { background:linear-gradient(#f6d99d,#c59c60); border-color:#ffe1aa; color:#241b0e }
+.callDock { padding:var(--top) 8px 0 12px; height:var(--call-inset); display:flex; align-items:center; gap:12px; background:linear-gradient(105deg,#342c21,#1b1916 65%); box-shadow:inset 0 -1px #89734e }
+.callDock>.grow { display:grid; grid-template-columns:34px minmax(0,1fr) auto 24px; gap:clamp(8px,2.5cqw,12px); text-align:left; white-space:nowrap }
+.callDock .face { width:34px; height:34px; border-color:var(--gold) }
+.dockIdentity b { display:block }
+.dockIdentity small { color:#d6bc8e; font-size:11px; margin-top:1px }
+.dockTimer { display:flex; align-items:center; gap:6px; color:#bfe6c8; font-variant-numeric:tabular-nums }
+.dockTimer[data-muted=true] { color:#f0c583 }
+.dockTimer svg { width:15px; height:15px }
+.callDock>.grow>svg { justify-self:center; width:18px; color:var(--gold) }
+.callDock .endCall { width:48px; flex:none }
+.callDock .endCall svg { width:42px; height:32px; padding:5px 10px; border:1px solid; border-radius:8px }
+.callButtons .endCall svg,.callDock .endCall svg { background:linear-gradient(#aa3b2f,#701e18); color:#ffebe3; border-color:#e1856f }
+.reduced .wave i,.reduced .bossMark.discovered img { animation:none }
+@media(prefers-reduced-motion:reduce) { .wave i,.bossMark.discovered img { animation:none } }
+@container (max-height:460px) {
+  .callScreen h1 { margin:3px 0; font-size:23px }
+  .callStatus { font-size:14px }
+  .callScreen .wave { height:22px; transform:scaleY(.72) }
+  .callButtons button { gap:4px; font-size:12px }
+}
+@container (max-height:320px) {
+  .callIdentity { flex-direction:row; gap:18px }
+  .callIdentity .ornament { letter-spacing:1px; font-size:11px }
+  .callIdentity .ornament::before,.callIdentity .ornament::after { display:none }
+}
+.bondLine strong { font-size:clamp(10px,2.9cqw,12px); text-align:right; text-wrap:balance }
+.bondLevels .row { padding:10px 4px; gap:5px; font-size:clamp(11px,3cqw,13px) }
+.bondLevels .row span:nth-last-child(-n+3) { width:auto; text-align:right }
+.messages .typing { font-style:italic; color:#ebcd93 }
+.chat .composer { display:grid; gap:3px; text-align:center; flex:none }
+.chat .composer .row { gap:5px }
+.composer button { padding:4px 7px; font-size:13px }
+.composer .voicePlayer { min-width:0; flex:1 }
+.voicePlayer { min-height:34px; max-width:100%; color:#ffdd9e; gap:5px }
+.voicePlayer progress { width:70px; flex:1; min-width:20px; height:6px; accent-color:#f8c174 }
+.wave { height:30px; display:flex; align-items:center; justify-content:flex-end; gap:2px }
+.wave i { flex:1; max-width:4px; background:#ffb599; border-radius:3px }
+.tavernDoor { text-align:left; width:100%; justify-content:stretch; border-color:#95724c; box-shadow:inset 0 -130px 76px -22px #130c07e6; text-shadow:0 1px 4px #000 }
+.tavernDoor h2 { display:flex; align-items:center; margin-bottom:3px; color:#ffde9c }
+.tavernDoor small { margin-top:7px; color:#e5ba82 }
+.tavernDoor:disabled { opacity:.83 }
+.refuge .lineup:has(:nth-child(5)) { inset-inline:1%; gap:2px }
+.refuge .lineup:has(:nth-child(5)) .figure { width:19%; min-width:0 }
+.lineup:has(:nth-child(5)) .figure span { font-size:14px; padding:4px 7px }
+.lineup:has(:nth-child(5)) .figure b { font-size:10px; padding:3px 6px }
+.lineup:has(:nth-child(5)) .figure img { left:-38%; width:176%; max-height:226px }
+.tavernRefresh span { font-size:11px; color:#dcb989 }
+.travelers .tavernRefresh button { padding:5px 7px }
+.report .recover { width:100%; padding:6px 0; border-block:1px solid #776039; font-size:13px }
+.report .recover small { grid-column:1/-1 }
+.report:has(.recover) .insignia { height:clamp(55px,12cqh,109px); width:clamp(55px,12cqh,109px) }
+.report:has(.recover) .insignia .art { width:63%; height:63% }
+.restartDemo { width:100%; justify-content:flex-start; gap:9px; text-align:left; border-color:#a45f4f; color:#ffd9c9; background:linear-gradient(110deg,#3d231d,#251916); min-height:54px; padding:8px 10px }
+.restartDemo>svg { color:#ffb49c }
+.restartDemo>span { display:grid; gap:2px; min-width:0 }
+.restartDemo b { font-size:14px }
+.restartDemo small { font-size:11px; color:#dbb9a9; line-height:1.25 }
+@container (max-width:374px) {
+  .autoSwitches { left:63px; gap:2px }
+  .autoSwitches button { width:clamp(45px,14.5cqw,54px); font-size:10px }
+  .adventure .field .controls .orb { left:6px; width:51px; height:51px }
+  .adventure .route { margin-right:5px; padding-inline:5px }
+  .adventure .route h2 { font-size:14px }
+  .together { --stick:74px }
+  .travelers .warm .row:has(button:disabled) { gap:4px; font-size:12px }
+  .tavernRefresh { gap:4px }
+}
+@container (max-height:760px) {
+  .adventure { --log:86px; --diameter:66px; --radius:70px; --stick:84px; --skill:44px }
+  .adventure .field .controls .orb { top:65px }
+  .autoSwitches { top:68px }
+  .together { --stick:84px }
+  .together .actions { top:122px }
+  .together .field .waypoint { top:124px }
+  .adventure:has(.trailHint) .pilot { bottom:calc(var(--pad) + 25px) }
+  .adventure:has(.trailHint) .actions { margin-bottom:25px }
+}
+@container (max-height:680px) {
+  .together .field:not(.facing) .runner.ally { bottom:30% }
+  .report:has(.recover) { gap:5px }
+  .report:has(.recover) .insignia { display:none }
+  .refuge .hearth { min-height:250px }
+}
+@container (max-height:575px) {
+  .chat.trailChat { padding:0 9px calc(6px + var(--safe)); gap:4px }
+  .trailChat .bondHint { display:none }
+  .trailChat .messages>div { padding:5px 8px }
+  .trailChat .messages small { display:inline; margin-left:5px }
+}

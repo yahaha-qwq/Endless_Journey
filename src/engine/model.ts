@@ -1,4 +1,4 @@
-import {currency, quests, type Bonus, type Reward} from '../config.ts'
+import {controls,currency,quests,xpCurve,type Bonus,type Reward} from '../config.ts'
 
 export type Item = {
   id:number, baseId:number, name:string, slot:number, weaponClass?:number, rarity:number,
@@ -11,23 +11,28 @@ export type Fight = {kind:'normal'|'elite'|'boss'|'roaming', index:number, max:n
 type BondBonus = {xp:number,gold:number}
 export type BattleReport = Round & Pick<Fight,'kind'|'index'> & {stage:number,won:boolean,reward:Reward,drops:Item[],bondBonus?:BondBonus}
 export type Response = 'Accept'|'Decline'|'Pending'
-export type Message = {mine:boolean, text:string, time:number, voice?:boolean, gift?:boolean}
-export type Party = {who:number, start:number, end:number, miles:number, talk:number, gifts:number, unlockedLevel?:number, bondBonus?:BondBonus}
+export type Clip = {id:string,seconds:number,mime:string}
+export type Message = {mine:boolean, text:string, time:number, voice?:boolean, clip?:Clip, gift?:boolean}
+export type Party = {who:number, start:number, end:number, miles:number, talk:number, gifts:number, unlockedLevel?:number, bondBonus?:BondBonus,extraDrops?:number,topics?:number,lastTopic?:number}
+export type Guide='story'|'core'|'move'|'attack'|'hunt'|'upgrade'|'gear'|'chest'|'road'|'challenge'|'duel'|'report'|'done'
+export const newJourney=()=>({guide:'story' as Guide,scene:0,sceneTime:0,hunts:0,weaponId:0,autoWalk:false,autoBattle:false,lane:0,used:0,paid:0,replies:true,queue:[] as {who:number,due:number,answer:string}[]})
 export type Game = {
   version:1, name:string, role:number, avatar:number, now:number, seq:number, clock:number,
   level:number, hp:number, wallet:Required<Reward>, stage:number, miles:number, total:number,
   combat?:Fight, battleReport?:BattleReport, walk:number, failed:boolean, cooldowns:number[],
   hit?:{id:number,skill:string,damage:number,critical:boolean,at:number,slot?:number,manual?:boolean,opening?:boolean}, hurt?:{damage:number,at:number},
-  priority?:number, castWait?:number,
+  curveVersion?:number, recoveryLeft?:number, castWait?:number,
   bag:Item[], gear:number[], quick:number[], uniques:number[],
   levels:number[], loadout:number[], known:Record<number,number>,
-  encounter?:Encounter, passedSite?:{kind:number,at:number}, roaming?:boolean, nextEvent:number, intro:number, skipped:boolean,
+  encounter?:Encounter, passedSite?:{kind:number,at:number}, roaming?:boolean, nextEvent:number,
+  roamingAt?:number, milestoneAt?:number,
+  journey:ReturnType<typeof newJourney>, unlock?:string,
   log:{id:number,text:string,icon:number,quality?:number,item?:number,time:number}[],
   counts:Record<string,number>, daily:Record<string,number>, date:string, claimed:number[],
   party?:Party, friends:number[], invitations:Invitation[], met:number[],
-  refuge?:Encounter, lastCamp?:number, lastTavern?:number[],
+  refuge?:Encounter, lastTavern?:number[],
   chats:Message[][], free:number[], unread:number[], responses:Response[], status:string[],
-  settlement?:{who:number,seconds:number,miles:number,level:number,points?:number,reward:Reward,bondBonus?:BondBonus,request?:Response},
+  settlement?:{who:number,seconds:number,miles:number,level:number,points?:number,reward:Reward,bondBonus?:BondBonus,extraDrops?:number,request?:Response},
   pass:number, dailyPass:string, gifts:number[], owned:boolean[], worn:boolean[],
   settings:{sound:boolean,music:boolean,reduced:boolean,messages:boolean},
   offline?:{seconds:number,reward:Reward,bondBonus?:BondBonus}, notice?:{text:string,until:number,tone:string},
@@ -38,7 +43,12 @@ export const weighted = (weights:number[]) => {
   return weights.findIndex(weight=>(roll-=weight)<0)
 }
 export const day = (now:number)=>new Date(now).toDateString()
-export const xpNeeded = (level:number)=>50+30*level
+export function xpNeeded(level:number){
+  let end=1
+  while(end<xpCurve.length-1&&level>xpCurve[end][0])end++
+  const [startLevel,startXP]=xpCurve[end-1], [endLevel,endXP]=xpCurve[end]
+  return Math.round(startXP+(level-startLevel)*(endXP-startXP)/(endLevel-startLevel))
+}
 export function notice(game:Game,text:string,tone='info') {
   game.notice={text,until:game.now+2900,tone}
 }
@@ -52,9 +62,11 @@ export function grant(game:Game,reward:Reward){
   const previous=game.level
   while(game.wallet.xp>=xpNeeded(game.level)){
     game.wallet.xp-=xpNeeded(game.level++)
-    game.hp+=13
+    if(!game.combat)game.hp+=13
   }
   if(previous!==game.level){
+    const unlocked=[previous<controls.walk&&game.level>=controls.walk?'Auto Walk':'',previous<controls.battle&&game.level>=controls.battle?'Auto Battle':''].filter(Boolean)
+    if(unlocked.length)game.unlock=unlocked.join(' & ')
     notice(game,`Level up!  Lv. ${game.level} · +2 ATK · +1 DEF · +13 HP`,'level')
     record(game,`Reached level ${game.level}`,16,2)
   }
@@ -71,6 +83,7 @@ export function count(game:Game,key:string){
 export function checkDate(game:Game){
   if(game.date===day(game.now))return
   game.date=day(game.now)
+  game.journey.used=0
   game.daily={}
   game.claimed=game.claimed.filter(index=>quests[index].group!==1)
 }

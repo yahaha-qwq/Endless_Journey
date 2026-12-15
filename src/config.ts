@@ -6,6 +6,23 @@ export const classes = [
   {name:'Necromancer', motto:'Wield the power of souls.', core:'Bone Spear', weapon:'Bone Staff', delay:1.14, power:1.18, tint:'#74ffca', moves:['Soul Storm','Grave Chill','Decay','Bone Fang','Pale Pact','Dark Shroud','Hunger','Death Mark']},
 ]
 
+export const heroNames = ['Rowan','Kael','Eira','Alden','Raven','Elowen','Thane','Soren','Briar','Ember','Vesper','Orin','Arden','Bryn','Liora','Wren','Kestrel','Cassian','Maev','Finn','Dorian','Mira','Hollis','Lark','Nyx','Galen','Beck','Aster','Faye','Ash','Freya','Ellis','Reed','Leif','Wynn','Silas','Noor','Rory','Elian','Skye','Vale','Quinn','Maren','Calla','Oren','Iris','Juno','Rhys']
+export const classNotes = [
+  'A frontline fighter. Slow, heavy cleaves hit hard. Weave in Whirlwind between swings.',
+  'A knight of the last fire. Follow steady hammer strikes with a burst of sunlight.',
+  'A spellcaster with a steady rhythm. Chain arcane bolts and call down a tempest.',
+  'A swift archer. Land quick shots in succession, then unleash a volley.',
+  'A keeper of lost souls. Alternate heavy bone spears with a spectral storm.',
+]
+export const prologue = [
+  {scene:'land',image:0,title:'The last fire',body:'One by one, the lights of the valley went out. Tonight, only your camp still burns.'},
+  {scene:'land',image:3,title:'The sealed road',body:'The Grave Warden holds the pass. Break his curse and carry the flame to the next town.'},
+  {scene:'story',image:3,title:'A seat by the hearth',body:'Others still walk these roads. Find them at the tavern, or go alone. The first steps are yours.'},
+]
+export const controls={walk:5,battle:10,storySeconds:3,sideSpeed:1.75}
+export const training={weaponKill:3,weaponPower:5,walkSeconds:3,roadSeconds:22,approach:1.5,attack:5}
+export const tavernRules={size:5,daily:5,pass:10,pack:5,usd:.99}
+export const conversation={delayMin:2,delayMax:5,interval:45,maxTopics:3,minVoice:1,maxVoice:60,ringSeconds:3}
 export const slots = ['Weapon','Helmet','Bracers','Gloves','Boots','Belt','Amulet','Ring']
 export const rarities = ['Common','Magic','Rare','Legendary','Unique']
 export const colors = ['#bfc0bc','#86abff','#e2ce69','#ef9d4e','#c9aa70']
@@ -19,9 +36,9 @@ export const sets: {name:string, perks:Bonus[]}[] = [
 export const setSlots = [1,2,3,4,5,7]
 export const allowed = [[0,3,4,5,6,9],[1,2,3,8],[0,1,5,8],[0,3,4,5],[1,2,5,7],[1,2,6,8],[0,2,6,9],[0,3,4,7,9]]
 export const loot = {
-  normal:{chance:.32,weights:[63,30,7,0,0]}, elite:{chance:1,weights:[5,35,48,12,0]},
+  normal:{chance:.20,weights:[63,30,7,0,0]}, elite:{chance:.75,weights:[5,35,48,12,0]},
   boss:{chance:1,weights:[0,0,62,33,5]}, roaming:{chance:1,weights:[0,10,60,27,3]},
-  chest:{chance:1,weights:[16,44,34,5.8,.2]}, merchant:{chance:1,weights:[0,48,46,5.8,.2]},
+  chest:{chance:.50,weights:[16,44,34,5.8,.2]}, merchant:{chance:1,weights:[0,48,46,5.8,.2]},
   weapon:{chance:1,weights:[0,61,30,8,1]},
 }
 export const skillOdds = [0,65,28,7,0]
@@ -31,9 +48,11 @@ export const foes = ['Lost Sentinel','Dire Wolf','Cinder Imp','Night Wraith','Gh
 export const gate = (stage:number) => 2.5*(stage+1)*(stage+2)
 export const range = (stage:number) => [stage*2+1,[3,6][stage] ?? stage*3+4]
 export const events = ['Treasure Chest','Merchant','Elite','Campfire','Tavern','Wandering Boss']
-export const script = [49,98,142,195,252,305]
-export const sceneTiming = {replyMin:6,replyMax:10,eliteIntro:1.9,bossIntro:2.6,autoDelay:.7,castGap:.45,approach:3.2,windup:.38}
-export const combatTiming = {normalFirstHit:.5,challengeFirstHit:1.05,attackInterval:1.4,recoveryDelay:1.5,walkHealing:.02}
+export const roadEvents = [0,1,2,5]
+export const milestones = [{hp:180,attack:13},{hp:1220,attack:35}]
+export const monsterHealth=[60,116,295,650,1340]
+export const sceneTiming = {replyMin:6,replyMax:10,eliteIntro:1.9,bossIntro:2.6,castGap:.45,approach:3.2,windup:.38}
+export const combatTiming = {normalFirstHit:.5,challengeFirstHit:1.05,attackInterval:1.4,recoveryDelay:1.5,recoveryRate:.02}
 export const profiles = [
   {name:'Ashley',age:32,avatar:8,bio:'Trail runner and amateur stargazer. I’ll bring the coffee.',
     job:'Physical therapist',school:'University of Washington',location:'Seattle, WA',miles:2.4,
@@ -64,12 +83,13 @@ export const demoReplies=['Accept','Decline','Pending','Accept','Accept','Accept
 export const gifts = [{name:'Wild Rose',usd:.99,icon:23},{name:'Moon Crystal',usd:1.99,icon:24}]
 export const giftBond = {perGift:10,limit:20}
 export const cosmetics = ['Sunsteel card','Ember portrait','Twilight chat']
-export const bondRates = [[0,0],[10,5],[20,10],[30,20],[30,20]]
+export const bondRates = [[0,0,0],[3,3,3],[6,6,5],[10,10,8],[15,15,10]]
 export const bondStep = 100
 export const bondCap = (bondRates.length-1)*bondStep
-export const tuning = {travel:.052, walkSeconds:4.5, offlineLimit:28800, duration:300, ending:45, chatBond:10, free:2, text:8, voice:20, passDays:7, passBonus:10, dailyTickets:3, passGold:1000,passWeapons:10}
-export const progression = {travelGrowth:.48,rewardGrowth:.8,xp:16,gold:19,offlineXP:8,offlineGold:10,itemPower:.91,eventMin:30,eventMax:50}
-export const travelSpeed=(stage:number)=>tuning.travel*(1+stage*progression.travelGrowth)
+export const tuning = {travel:.029, walkSeconds:7.3, offlineLimit:28800, duration:300, ending:45, chatBond:10, free:2, text:8, voice:20, passDays:7, passBonus:10, dailyTickets:3, passGold:1000,passWeapons:10}
+export const progression = {travelGrowth:.10,rewardGrowth:.45,xp:12,gold:19,offlineXP:3,offlineGold:10,itemPower:.78,eventMin:38,eventMax:55,xpStart:70,xpStep:34,firstUpgrade:.18,laterUpgrade:.09}
+export const xpCurve=[[1,70],[2,104],[3,122],[4,136],[5,204],[9,315],[10,430],[15,1070],[20,2450],[25,4520],[30,6900]] as const
+export const travelSpeed=(stage:number,teaching=false)=>teaching&&stage===0?gate(0)/training.roadSeconds:tuning.travel*(1+stage*progression.travelGrowth)
 export type Reward = Partial<Record<'gold'|'xp'|'essence'|'weapons'|'skills',number>>
 export const currency = {gold:'Gold',xp:'EXP',essence:'Essence',weapons:'Weapon Tickets',skills:'Skill Tickets'}
 export const quests: {group:number,title:string,key:string,goal:number,reward:Reward}[] = [

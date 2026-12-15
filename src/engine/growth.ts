@@ -1,4 +1,4 @@
-import {allowed,classes,loot,progression,range,sets,setSlots,shared,skillOdds,slots,statNames,type Bonus} from '../config.ts'
+import {allowed,classes,loot,progression,range,sets,setSlots,shared,skillOdds,slots,statNames,training,type Bonus} from '../config.ts'
 import {choose,count,grant,notice,record,spend,weighted,type Game,type Item} from './model.ts'
 
 export const findItem=(game:Game,id:number)=>game.bag.find(item=>item.id===id)
@@ -25,10 +25,20 @@ export function createItem(game:Game,source:keyof typeof loot,slot=source==='wea
   const title=rarity===4?['Last Oath','Winterthorn','Sorrow’s End','Black Ash','Pale Star','Hearthbane','Last Light','Nightfall'][slot]:['Iron','Shrouded','Sunforged','Hellfire'][rarity]+' '+base
   return {id:++game.seq,baseId,name:title,slot,weaponClass:weapon?game.role:undefined,rarity,itemLevel,baseStats:[stat,power],affixes,setId,locked:false,fresh:true}
 }
+export function trainingWeapon(game:Game):Item{
+  return {id:++game.seq,baseId:game.role,name:`Shrouded ${classes[game.role].weapon}`,slot:0,weaponClass:game.role,
+    rarity:1,itemLevel:1,baseStats:[0,training.weaponPower],affixes:[[3,2]],locked:false,fresh:true}
+}
+export function recommend(game:Game,item:Item){
+  if(score(item)<=score(findItem(game,game.gear[item.slot])))return
+  const same=game.quick.map(id=>findItem(game,id)).find(other=>other?.slot===item.slot)
+  if(same&&score(same)>=score(item))return
+  game.quick=[item.id,...game.quick.filter(id=>id!==same?.id)]
+}
 export function receive(game:Game,item:Item){
   if(findItem(game,item.id))return
   game.bag.push(item)
-  if(score(item)>score(findItem(game,game.gear[item.slot])))game.quick.unshift(item.id)
+  recommend(game,item)
   if(item.rarity===4)game.uniques.push(item.id)
   if(item.rarity>=3)notice(game,`${item.rarity===4?'Unique':'Legendary'} found!  ${item.name}`,'loot')
   record(game,item.name,item.baseId,item.rarity,item.id)
@@ -54,7 +64,8 @@ export const skillName=(game:Game,id:number)=>id===0?classes[game.role].core:id<
 export const skillIcon=(game:Game,id:number)=>15+(id===0||id===9?game.role:(id-1)%5)
 export function skill(game:Game,id:number,index:number){
   const level=game.levels[index], quality=game.known[id]||0
-  const mod=(1+(level-1)*.18)*(1+Math.max(0,quality-1)*.23)
+  const growth=level>1?progression.firstUpgrade+(level-2)*progression.laterUpgrade:0
+  const mod=(1+growth)*(1+Math.max(0,quality-1)*.23)
   const cooldown=id===0?classes[game.role].delay:4+(id-1)%4
   const power=(id===0?classes[game.role].power:1.35+(id-1)%4*.26)*mod
   const stat=[1,5,2,3,0,8,6,9][id>=9?id-9:id+3]??0
@@ -65,13 +76,14 @@ export const cost=(level:number)=>({gold:60*level,essence:level+1})
 export function upgrade(game:Game,index:number){
   if(game.levels[index]>=game.level||game.loadout[index]<0||!spend(game,cost(game.levels[index])))return
   game.levels[index]++
+  if(index===0&&game.journey.guide==='upgrade')game.journey.guide=game.gear[0]?'chest':'gear'
   count(game,'upgrade')
   notice(game,`${slotType(index)} slot upgraded · Lv. ${game.levels[index]}`,'level')
 }
 export function assign(game:Game,index:number,id:number){
-  if(!index||id!==-1&&(game.known[id]===undefined||skillType(id)!==slotType(index)||game.loadout.includes(id)))return
+  if(index<0||index>=game.loadout.length||index===0&&id!==0||id!==-1&&(game.known[id]===undefined||skillType(id)!==slotType(index)||game.loadout.includes(id)))return
   game.loadout[index]=id
-  if(game.priority===index)game.priority=undefined
+  if(index===0&&game.journey.guide==='core')game.journey.guide='move'
   game.hp=Math.min(game.hp,stats(game).values[2])
 }
 export function stats(game:Game,next?:Item){
@@ -98,8 +110,12 @@ export function equipmentChange(game:Game,item:Item){
 }
 export function equip(game:Game,item:Item){
   if(!findItem(game,item.id))return
+  if(game.journey.guide==='gear'&&(item.slot!==0||game.journey.weaponId&&game.journey.weaponId!==item.id))return
   const on=game.gear[item.slot]===item.id
   game.gear[item.slot]=on?0:item.id
+  if(!on&&item.slot===0&&game.journey.guide==='gear'){
+    game.journey.guide=game.levels[0]>1?'chest':game.level>=2?'upgrade':'hunt'
+  }
   item.fresh=false
   game.uniques=game.uniques.filter(id=>id!==item.id)
   if(!on&&item.rarity>=2)count(game,'rare')

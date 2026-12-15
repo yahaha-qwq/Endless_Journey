@@ -1,11 +1,12 @@
 import {useEffect,useRef,useState} from 'react'
-import {BriefcaseBusiness,ChevronLeft,Expand,Gift,GraduationCap,Heart,MapPin,Mic,Send,ChevronDown,ChevronRight,ChevronUp,Play} from 'lucide-react'
-import {bondRates,bondStep,events,giftBond,gifts,profiles,rarities,colors,tuning} from '../config.ts'
-import {phrase} from '../audio.ts'
+import {BriefcaseBusiness,ChevronLeft,Expand,Gift,GraduationCap,Heart,MapPin,Mic,MicOff,Phone,PhoneOff,Send,ChevronDown,ChevronRight,ChevronUp,RefreshCw,Volume2,VolumeX} from 'lucide-react'
+import {bondRates,bondStep,conversation,events,giftBond,gifts,profiles,rarities,colors,tavernRules,tuning} from '../config.ts'
+import {release} from '../engine/adventure.ts'
 import {movable} from '../engine/growth.ts'
 import {describe,notice,type Item} from '../engine/model.ts'
-import {bond,bondPerks,canChat,canInvite,chatPrice,gift,giftGain,invitation,invite,leaveRefuge,left,request,send,settle,withdraw} from '../engine/social.ts'
-import {art,dateTime,Icon,Meter,Options,time,useGame} from './common.tsx'
+import {bond,bondPerks,canChat,canInvite,canVisit,gift,giftGain,invitation,invite,leaveRefuge,left,refreshTavern,request,send,settle,tavernBalance,visit,withdraw} from '../engine/social.ts'
+import {art,dateTime,Icon,Meter,Options,time,useGame,type DemoCall} from './common.tsx'
+import {Recorder,VoicePlayer} from './voice.tsx'
 
 function ProfilePhoto({who,index=0,full=false}:{who:number,index?:number,full?:boolean}){
   const person=profiles[who]
@@ -66,21 +67,27 @@ function ProfileDetails({who}:{who:number}){
   </div>
 }
 export function Refuge(){
-  const {game}=useGame()
+  const {game,confirm}=useGame()
   const refuge=game.refuge!
-  const camp=refuge.kind===3
+  const {free,limit,extra}=tavernBalance(game)
+  const {pack,usd}=tavernRules
+  const refresh=()=>{
+    const run=()=>refreshTavern(game,refuge.id)
+    if(game.invitations.length)confirm('Refresh the tavern? This ends all invitations and matches in this room.',run,'Refresh')
+    else run()
+  }
+  const buy=()=>confirm(`Demo purchase · ${pack} extra refreshes for $${usd.toFixed(2)} USD. No real charge. Extras carry over and are used after daily refreshes.`,()=>{game.journey.paid+=pack},'Simulate')
   const {people}=refuge
   const matches=game.invitations.filter(entry=>entry.accepted)
   const [current,select]=useState(matches[0]?.who??people[0])
   const ready=invitation(game,current)?.accepted
   return <section className="refuge" aria-label={events[refuge.kind]}>
-    <div className="hearth" style={{backgroundImage:`url(${camp?art('land',0):art('story',3)})`}}>
+    <div className="hearth" style={{backgroundImage:`url(${art('story',3)})`}}>
       <div className="ornament">Adventure paused</div>
       <h1>{events[refuge.kind]}</h1>
-      {!camp&&<small className="chooseParty" role="status">{matches.length?`${matches.length} matched · Select one to travel with`:'Invite multiple travelers · Choose one companion'}</small>}
+      <small className="chooseParty" role="status">{matches.length?`${matches.length} matched · Select one to travel with`:'Invite multiple travelers · Choose one companion'}</small>
       <div className="embers">{Array.from({length:12},(_,index)=><i key={index} style={{left:`${10+index*3}%`,animationDelay:`-${index*.33}s`}}/>)}</div>
       <div className="lineup">
-        {people.length===1&&<div className="figure"><img src={art('hero',game.avatar)} alt=""/><span>You</span></div>}
         {people.map(who=>{
           const entry=invitation(game,who)
           const label=entry?.accepted?'Matched':entry?'Pending':game.status[who]==='Invitation declined'?'Declined':''
@@ -92,9 +99,13 @@ export function Refuge(){
       </div>
     </div>
     <div className="travelers stack">
+      <div className="row tavernRefresh">
+        <button className="grow" disabled={!free&&!extra} onClick={refresh}><RefreshCw size={16}/>Refresh <span>{free}/{limit} daily · {extra} extra</span></button>
+        <button className="gold" onClick={buy}>+{pack} · ${usd.toFixed(2)}</button>
+      </div>
       <Traveler who={current}/>
     </div>
-    <footer>{!!game.invitations.length&&<small>{camp&&!ready?'Leave now and the invitation stays open.':`Leaving ends ${ready?'other ':''}invitations.`}</small>}
+    <footer><small>{game.invitations.length?`Leaving ends ${ready?'other ':''}invitations.`:'Daily refreshes reset at midnight · Demo purchases'}</small>
       <div className="row">
         <button className={`grow ${game.invitations.length?'':'primary'}`} onClick={()=>leaveRefuge(game)}>Leave {events[refuge.kind]}</button>
         {ready&&<button className="primary grow" onClick={()=>leaveRefuge(game,current)}>Set out with {profiles[current].name}</button>}
@@ -176,19 +187,64 @@ function BondBenefits({who}:{who:number}){
   const bonus=game.party.bondBonus
   return <>
     <div className="row"><h3 className="grow">{profiles[who].name} · Demo</h3><b className="pink">{points} Bond</b></div>
-    <div className="bondLevels">{bondRates.map(([xp,gold],index)=><div className="row" key={index} aria-current={level===index+1?'step':undefined}>
-      <b>Lv. {index+1}</b><span className="grow">{index*bondStep} pts</span><span>EXP +{xp}%</span><span>Gold +{gold}%</span>
+    <div className="bondLevels">{bondRates.map(([xp,gold,loot],index)=><div className="row" key={index} aria-current={level===index+1?'step':undefined}>
+      <b>Lv. {index+1}</b><span className="grow">{index*bondStep} pts</span><span>EXP +{xp}%</span><span>Gold +{gold}%</span><span>Loot +{loot}%</span>
     </div>)}</div>
     <b className="gold">{full?'Max Bond':`${bondStep-progress} more Bond to Lv. ${level+1}`}</b>
-    <div className="card"><small>Extra rewards already credited this journey</small>{describe(bonus??{xp:0,gold:0})}</div>
+    <div className="card"><small>Extra rewards already credited this journey</small>{describe(bonus??{xp:0,gold:0})} · +{game.party.extraDrops??0} gear</div>
+    <small>Loot multiplies battle drop chances. At max Bond, a 20% chance becomes 22%.</small>
     <small>Each message you send adds {tuning.chatBond} Bond. Gifts add up to {giftBond.limit} per journey. Battle bonuses end when you part ways.</small>
     {!game.friends.includes(who)&&<small>Reach Lv. {bondRates.length} to send a friend request at journey’s end.</small>}
   </>
 }
-export function Chat({who,compact=false,reading=true}:{who:number,compact?:boolean,reading?:boolean}){
-  const {game,open,go,confirm,save}=useGame()
+export function CallScreen({call}:{call:DemoCall}){
+  const {game,setCall}=useGame()
+  const {who,muted,speaker,mini}=call
+  const person=profiles[who]
+  const elapsed=Math.floor((game.now-call.connectAt)/1000)
+  const ringing=elapsed<0
+  const status=ringing?'Calling…':time(elapsed)
+  const end=<button className="plain endCall" aria-label={ringing?'Cancel call':'Hang up'} onClick={()=>setCall()}><PhoneOff/>{!mini&&(ringing?'Cancel':'End')}</button>
+  if(mini)return <div className="callDock">
+    <button className="plain grow" aria-label="Restore call" aria-describedby="callPartner callTimer" onClick={()=>{release(game);setCall({...call,mini:false})}}>
+      <Face who={who}/>
+      <span id="callPartner" className="dockIdentity"><b className="ellipsis">{person.name}</b><small>{muted?'Demo · Muted':'Demo call'}</small></span>
+      <span id="callTimer" className="dockTimer" data-muted={muted}>{muted?<MicOff/>:<Phone/>}{status}</span>
+      <Expand/>
+    </button>{end}
+  </div>
+  return <section className="callScreen" role="dialog" aria-modal="true" aria-label="Demo voice call" style={{backgroundImage:`linear-gradient(#110e0bba,#0d100feb 75%),url(${art('land',0)})`}}>
+    <button autoFocus className="plain foldCall" aria-label="Minimize call" onClick={()=>setCall({...call,mini:true})}><ChevronDown/></button>
+    <div className="callIdentity">
+      <div className="callPortrait"><ProfilePhoto who={who}/></div>
+      <div><small className="ornament">Demo voice call</small><h1>{person.name}</h1>
+        <div className="callStatus">{ringing?status:`Connected · ${status}`}</div></div>
+    </div>
+    <div className="wave" aria-hidden="true" data-quiet={muted||ringing}>{Array.from({length:21},(_,index)=><i key={index} style={{animationDelay:`-${index*.13}s`,height:4+(index*7%23)}}/>)}</div>
+    <small>Simulated call · No microphone or charges</small>
+    <div className="callButtons">
+      <button disabled={ringing} aria-label="Mute" aria-pressed={muted} onClick={()=>setCall({...call,muted:!muted})}>{muted?<MicOff/>:<Mic/>}{muted?'Muted':'Mute'}</button>
+      {end}
+      <button disabled={ringing} aria-label="Speaker" aria-pressed={speaker} onClick={()=>setCall({...call,speaker:!speaker})}>{speaker?<Volume2/>:<VolumeX/>}Speaker</button>
+    </div>
+  </section>
+}
+export function ChatPreview({who,open}:{who:number,open:()=>void}){
+  const {game}=useGame()
+  const last=game.chats[who].at(-1)
+  const summary=last?.voice||last?.clip?'Voice message':last?.text
+  return <button className="plain chatPreview" aria-label="Open companion chat" onClick={open}>
+    <Face who={who}/><span className="grow"><b>{profiles[who].name} <small>· Demo</small></b>
+      <span className="ellipsis">{summary||'Scroll down to chat'}</span></span>
+    {!!game.unread[who]&&<strong>{game.unread[who]}</strong>}
+    <span className="pink">{time(left(game))}</span><ChevronDown/>
+  </button>
+}
+export function Chat({who,backToBattle,reading=true}:{who:number,backToBattle?:()=>void,reading?:boolean}){
+  const {game,open,go,confirm,save,call,setCall}=useGame()
   const [text,type]=useState('')
-  const [expanded,expand]=useState(false)
+  const [recording,record]=useState(false)
+  const typing=game.journey.queue.some(entry=>entry.who===who)
   const box=useRef<HTMLDivElement>(null)
   const person=profiles[who],chat=game.chats[who],active=game.party?.who===who
   const {level,progress,full}=bond(game)
@@ -202,44 +258,57 @@ export function Chat({who,compact=false,reading=true}:{who:number,compact?:boole
     resize.observe(messages)
     if(game.unread[who]){game.unread[who]=0;save()}
     return ()=>resize.disconnect()
-  },[reading,chat.length,who])
-  const sample=()=>phrase([392,494,587,494,392,330],.32)
+  },[reading,chat.length,who,typing,recording])
+  useEffect(()=>{record(false)},[reading,who,active,!!call])
   if(!canChat(game,who))return <button onClick={()=>go(1)}>View journey summary</button>
-  return <section className={`chat ${compact?'compact':''} ${expanded?'expanded':''} ${game.worn[2]?'twilight':''}`}>
-    <div className="row"><button className="plain row grow" onClick={()=>open('Profile',()=> <Traveler who={who} profile/>)}><Face who={who}/><div className="grow"><b>{person.name}, {person.age}</b><small>Demo companion</small></div></button>
+  return <section className={`chat ${backToBattle?'trailChat':''} ${game.worn[2]?'twilight':''}`}>
+    {backToBattle&&<button className="plain backToBattle" onClick={backToBattle}><ChevronUp/>Back to battle</button>}
+    <div className="row chatHeader"><button className="plain row grow" onClick={()=>open('Profile',()=> <Traveler who={who} profile/>)}><Face who={who}/><div className="grow"><b>{person.name}, {person.age}</b><small>Demo companion</small></div></button>
       {active?<><b className="pink">{time(left(game))}</b><button onClick={()=>confirm(`End your journey with ${person.name}?`,()=>{settle(game);go(1)},'Leave')}>Leave</button></>:<button onClick={()=>open('Profile',()=> <Traveler who={who} profile/>)}>Invite</button>}
-      {compact&&<button type="button" className="plain gold" aria-expanded={expanded} aria-label={expanded?'Collapse chat':'Expand chat'} onClick={()=>expand(!expanded)}>{expanded?<ChevronDown/>:<ChevronUp/>}</button>}</div>
+    </div>
     {active&&<button className="plain bond" aria-label="Bond benefits" aria-haspopup="dialog" onClick={()=>open('Bond benefits',()=> <BondBenefits who={who}/>)}>
       <span className="bondLine"><Heart fill="currentColor"/><b>Bond Lv. {level}</b><span>{full?'MAX':`${progress}/${bondStep}`}</span>
         <strong className={level>1?'gold':''}>{level===1?'Next · ':''}{bondPerks(Math.max(2,level))}</strong><ChevronRight/></span>
       <Meter kind="pink" value={progress} max={bondStep}/>
     </button>}
-    {active&&expanded&&<small className="bondHint">{bonus?`Bond earned you ${describe(bonus)} this journey`:full?'Max Bond reached':`Send a message (+${tuning.chatBond}) or a gift to grow your Bond.`}</small>}
-    <div className="messages" ref={box}>{chat.map((message,index)=><div key={index} className={message.mine?'mine':''}>{message.voice?<button className="plain" onClick={sample}><Play size={16}/>Demo voice · 1s</button>:message.text}<small>{dateTime(message.time)} {message.mine?'· Delivered':'· Demo'}</small></div>)}</div>
-    <small>{game.wallet.gold} G · {game.free[who]?`${game.free[who]} free · then `:''}{tuning.text} G text · {tuning.voice} G voice</small>
-    <form className="row" onSubmit={event=>{event.preventDefault();if(send(game,who,text))type('')}}>
-      <input placeholder="Message…" aria-label="Message" maxLength={300} value={text} onFocus={()=>{if(compact)expand(true)}} onChange={event=>type(event.target.value)}/>
-      <button type="button" aria-label="Voice message" onClick={()=>open('Demo voice message',()=> <><p>Simulated audio clip · No microphone or call</p><button onClick={sample}>Play sample</button><button className="primary" onClick={()=>{if(send(game,who,'Demo voice message',true))go(1)}}>Send · {chatPrice(game,who,true)} G</button></>)}><Mic/></button>
+    {active&&backToBattle&&<small className="bondHint">{bonus?`Bond earned you ${describe(bonus)} this journey`:full?'Max Bond reached':`Send a message (+${tuning.chatBond}) or a gift to grow your Bond.`}</small>}
+    <div className="messages" ref={box}>{chat.map((message,index)=><div key={message.clip?.id??index} className={message.mine?'mine':''}>{message.clip?<VoicePlayer {...message.clip}/>:message.voice?'Legacy Demo voice · Unavailable':message.text}<small>{dateTime(message.time)} {message.mine?'· Delivered':'· Demo'}</small></div>)}{typing&&<div className="typing" role="status">{person.name} · Typing…</div>}</div>
+    <small className="chatCost">{game.wallet.gold} G · {game.free[who]?`${game.free[who]} free · then `:''}{tuning.text} G text · {tuning.voice} G voice</small>
+    {recording&&reading?<Recorder who={who} close={()=>record(false)}/>:<form className="row" onSubmit={event=>{event.preventDefault();if(send(game,who,text))type('')}}>
+      <div className="grow messageField">
+        <input placeholder="Message…" aria-label="Message" maxLength={300} value={text} onChange={event=>type(event.target.value)}/>
+        <button type="button" className="plain micTrigger" aria-label="Voice message" disabled={!!call} onClick={()=>record(true)}><Mic/></button>
+      </div>
+      <button type="button" disabled={!!call} aria-label="Demo voice call" onClick={()=>{
+        release(game)
+        setCall({who,connectAt:game.now+conversation.ringSeconds*1000,trip:active?game.party?.start:undefined,mini:false,muted:false,speaker:false})
+      }}><Phone/></button>
       <button type="button" aria-label="Gift" onClick={()=>open('Send a gift',()=> <Gifts who={who}/>)}><Gift/></button><button aria-label="Send" className="primary" disabled={!text.trim()}><Send/></button>
-    </form>
+    </form>}
   </section>
 }
 export function Settlement(){
   const {game}=useGame(),report=game.settlement!
   return <><div className="banner" style={{backgroundImage:`url(${art('land',0)})`}}/><h3>{profiles[report.who].name} · Demo companion</h3><div>{report.miles.toFixed(1)} mi · {time(report.seconds)} · Bond Lv. {report.level}{report.points!==undefined&&` · ${report.points} pts`}</div>
-    {report.bondBonus&&<div className="pink"><small>Bond bonus already earned in battle</small>{describe(report.bondBonus)}</div>}
+    <div className="pink"><small>Bond bonus already earned in battle · {bondPerks(report.level)}</small>{describe(report.bondBonus??{xp:0,gold:0})} · +{report.extraDrops??0} gear</div>
     <section className="card gold"><small>System rewards credited</small>{describe(report.reward)}</section>
     {report.request?<p>{report.request==='Accept'?'Friend request accepted':report.request==='Decline'?'Friend request declined':'Friend request pending'}</p>:report.level<bondRates.length?<p>Reach Bond Lv. {bondRates.length} to request friendship.</p>:!game.friends.includes(report.who)&&<button className="primary" onClick={()=>request(game)}>Send Friend Request</button>}
     {report.request==='Pending'&&<><small>Test data · Simulate their response</small><div className="twos"><button onClick={()=>request(game,'Accept')}>Accept</button><button onClick={()=>request(game,'Decline')}>Decline</button></div></>}
     <button onClick={()=>game.settlement=undefined}>Continue Adventure</button></>
 }
 export function Friends(){
-  const {game,open}=useGame()
+  const {game,open,go}=useGame()
+  const {free,limit,extra}=tavernBalance(game)
+  const available=canVisit(game)
   const entry=(who:number,current=false)=>{
     const last=game.chats[who].at(-1),person=profiles[who]
     return <button className="card row" key={who} onClick={()=>open('Messages',()=> <Chat who={who}/>)}><Face who={who}/><div className="grow"><b>{person.name}, {person.age} · Demo</b><small className="ellipsis">{current?'Traveling together':last?.text}</small></div>{current?time(left(game)):last&&dateTime(last.time)}{!!game.unread[who]&&<b className="pink">{game.unread[who]}</b>}<ChevronRight/></button>
   }
-  return <section className="page stack"><h1>Friends</h1><h3>Current companion</h3>{game.party?entry(game.party.who,true):game.invitations.length?<Traveler who={game.invitations[0].who}/>:<div className="banner" style={{backgroundImage:`url(${art('story',3)})`}}><div>Meet fellow travelers along the way.</div></div>}
+  return <section className="page stack"><h1>Friends</h1>
+    <button className="banner tavernDoor" aria-label="Visit Tavern" disabled={!available} style={{backgroundImage:`url(${art('story',3)})`}} onClick={()=>{if(visit(game))go(1)}}>
+      <div><h2>Tavern <ChevronRight size={18}/></h2><span>{available?'Invite a companion · Demo':game.party?'Finish your current journey first':game.invitations.length?'Resolve your invitation first':'Finish the challenge first'}</span><small>Refreshes · {free}/{limit} daily · {extra} extra</small></div>
+    </button>
+    <h3>Current companion</h3>{game.party?entry(game.party.who,true):game.invitations.length?<Traveler who={game.invitations[0].who}/>:<p>Travel solo or visit the tavern to find company. Grow your Bond through messages and gifts to earn more EXP, Gold and loot.</p>}
     <h3>My Friends · {game.friends.length}</h3>{game.friends.map(who=>entry(who))}{!game.friends.length&&<p>Reach Bond Lv. {bondRates.length} and exchange a friend request after a journey.</p>}
     <small>All profiles and conversations use Demo data.</small></section>
 }
