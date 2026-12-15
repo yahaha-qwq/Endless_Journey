@@ -119,7 +119,6 @@ export function equipmentChange(game:Game,item:Item){
 }
 export function equip(game:Game,item:Item){
   if(!findItem(game,item.id))return
-  if(game.journey.guide==='gear'&&(item.slot!==0||game.journey.weaponId&&game.journey.weaponId!==item.id))return
   const on=game.gear[item.slot]===item.id
   game.gear[item.slot]=on?0:item.id
   if(!on&&item.slot===0&&game.journey.guide==='gear'){

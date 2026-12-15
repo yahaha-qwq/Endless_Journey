@@ -86,7 +86,7 @@ export function Pilot(){
   }
   const keys=input(game)
   return <>
-    <div className="autoSwitches" inert={step!=='done'}>
+    <div className="autoSwitches">
       {(['walk','battle'] as const).map(kind=>{
         const key=kind==='walk'?'autoWalk':'autoBattle'
         const level=controls[kind],locked=game.level<level
