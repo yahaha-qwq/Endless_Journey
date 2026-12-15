@@ -1,10 +1,9 @@
 import {useEffect,useRef,type PointerEvent} from 'react'
 import {ArrowUp,Footprints,LockKeyhole,Swords} from 'lucide-react'
-import {controls,prologue,training} from '../config.ts'
-import {findItem} from '../engine/growth.ts'
+import {colors,controls,prologue,rarities,training} from '../config.ts'
+import {assign,cost,equip,findItem,formatBonus,skill,skillIcon,skillName,upgrade} from '../engine/growth.ts'
 import {input,nextScene,release} from '../engine/adventure.ts'
 import {art,Icon,Meter,useGame} from './common.tsx'
-import {Inventory,Skills} from './records.tsx'
 import {SkillBar} from './battle.tsx'
 
 export function Opening(){
@@ -21,32 +20,33 @@ export function Opening(){
 }
 
 export function Lesson(){
-  const {game,open}=useGame()
+  const {game}=useGame()
   const step=game.journey.guide
-  if(step==='done'||step==='report'||game.combat?.intro)return null
+  if(step==='story'||step==='done'||step==='report'||game.combat?.intro)return null
   const chest=step==='chest'&&game.encounter?.approach===0
   const weapon=findItem(game,game.journey.weaponId)
-  const armed=!!game.gear[0]
+  const firstDrop=game.journey.hunts<training.weaponKill
+  const core=skillName(game,0),fee=cost(game.levels[0])
   const lessons={
-    core:['01','Learn your first skill','Your first skill is in your collection. Equip it before you leave.'],
+    core:['01','Learn your first skill',`${core} powers your basic attack. ${skill(game,0,0).desc}`],
     move:['02','Take the road','Drag the compass up and hold to walk. Steer left or right on the trail.'],
     attack:['03','Strike first','Hold Attack to strike. Release to stop.'],
-    hunt:[armed?'05':'03',armed?'Reach level 2':`Hunt ${game.journey.hunts} / ${training.weaponKill}`,game.combat?'Hold Attack. Tap a glowing skill to cast.':'Push the compass up to find your next foe.'],
-    gear:['04',weapon?'Magic weapon found!':'Arm yourself',weapon?`${weapon.name} dropped. Equip it for +${weapon.baseStats[1]} ATK.`:'Equip your weapon to gain attack power.'],
-    upgrade:['05','Sharpen your skill','You reached level 2. Use Gold and Essence to upgrade your core slot.'],
+    hunt:[firstDrop?'03':'05',firstDrop?`Hunt ${game.journey.hunts} / ${training.weaponKill}`:game.gear[0]?'Reach level 2':'Hunt for a weapon',game.combat?'Hold Attack. Tap a glowing skill to cast.':'Push the compass up to find your next foe.'],
+    gear:['04',weapon?`${rarities[weapon.rarity]} weapon found!`:'Arm yourself',weapon&&<><b style={{color:colors[weapon.rarity]}}>{weapon.name}</b> · {formatBonus(weapon.baseStats)}</>],
+    upgrade:['05','Sharpen your skill',`Upgrade ${core} to Lv. ${game.levels[0]+1} for ${fee.gold} Gold and ${fee.essence} Essence.`],
     chest:['06','A roadside find',chest?'Open the chest. You’ll always find supplies, sometimes gear.':'Hold the compass up to approach the chest.'],
     road:['07','Reach 5 mi',game.combat?'Hold Attack and tap your skill.':'Keep moving toward the Grave Warden.'],
     challenge:['07','The Grave Warden','Tap the portrait to fight your first boss. Later challenges are optional.'],
     duel:['08','Defeat the Warden','Hold Attack and use your active skill when it lights up.'],
   }
-  if(step==='story')return null
   const [number,title,body]=lessons[step]
-  const panel=['core','gear','upgrade'].includes(step)
   const soft=['hunt','road','duel'].includes(step)
   if(soft)return <div className="trailHint"><b>{number} · {title}</b> {body}</div>
   return <div className="guideNote" key={step} role="status">
     <small className="ornament">Journey · {number} / 08</small><h2>{title}</h2><p>{body}</p>
-    {panel&&<button className="primary lessonTarget" onClick={()=>step==='gear'?open('Inventory',()=> <Inventory initial={0}/>):open('Skills',()=> <Skills/>)}><Icon id={step==='gear'?14:20} size={28}/>{step==='gear'?'Open inventory':'Open skills'}</button>}
+    {step==='core'&&<button className="primary lessonTarget" onClick={()=>assign(game,0,0)}><Icon id={skillIcon(game,0)} size={28}/>Equip {core}</button>}
+    {step==='gear'&&weapon&&<button className="primary lessonTarget" onClick={()=>equip(game,weapon)}><Icon id={weapon.baseId} size={28}/>Quick Equip</button>}
+    {step==='upgrade'&&<button className="primary lessonTarget" onClick={()=>upgrade(game,0)}><Icon id={skillIcon(game,0)} size={28}/>Upgrade {core}</button>}
   </div>
 }
 

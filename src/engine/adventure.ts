@@ -1,6 +1,6 @@
 import {combatTiming,controls,demoReplies,events,foes,gate,loot,milestones,monsterHealth,profiles,progression,prologue,range,roadEvents,sceneTiming,slots,training,travelSpeed,tuning,zones} from '../config.ts'
 import {checkDate,choose,count,day,describe,grant,newJourney,notice,record,spend,xpNeeded,type Encounter,type Fight,type Game,type Item} from './model.ts'
-import {createItem,findItem,price,receive,recommend,skill,skillName,stats,trainingWeapon} from './growth.ts'
+import {createItem,findItem,price,receive,recommend,skill,skillName,stats,syncLoadoutLesson,trainingWeapon} from './growth.ts'
 import {bond,deliverReplies,left,respond,settle} from './social.ts'
 import {startTopic} from './dialogue.ts'
 
@@ -23,7 +23,10 @@ export function nextScene(game:Game){
   if(journey.guide!=='story')return
   journey.sceneTime=0
   if(journey.scene<prologue.length-1)journey.scene++
-  else journey.guide='core'
+  else {
+    journey.guide='core'
+    syncLoadoutLesson(game)
+  }
 }
 export function skipGuide(game:Game){
   game.journey.guide='done'
@@ -105,6 +108,7 @@ export function resume(game:Game){
     if(journey.guide==='hunt'&&journey.hunts>=training.weaponKill&&!game.combat)journey.guide='gear'
     if(journey.guide!=='done')game.walk=Math.min(game.walk,training.walkSeconds)
   }
+  syncLoadoutLesson(game)
   profiles.forEach((_,who)=>{
     game.chats[who]??=[]
     game.free[who]??=tuning.free
@@ -258,6 +262,7 @@ function victory(game:Game,foe:Fight){
   if(journey.guide==='hunt'&&journey.hunts>=training.weaponKill){
     if(!game.gear[0])journey.guide='gear'
     else if(game.level>=2)journey.guide='upgrade'
+    syncLoadoutLesson(game)
   }
   if(game.journey.guide==='duel')game.journey.guide='report'
   if(foe.round)game.battleReport={...foe.round,stage,index:foe.index,kind:foe.kind,won:true,reward,drops,bondBonus}

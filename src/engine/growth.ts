@@ -49,6 +49,7 @@ export function remove(game:Game,items:Item[]){
   game.bag=game.bag.filter(item=>!ids.has(item.id))
   game.quick=game.quick.filter(id=>!ids.has(id))
   game.uniques=game.uniques.filter(id=>!ids.has(id))
+  if(ids.has(game.journey.weaponId))syncLoadoutLesson(game)
   return true
 }
 export function sell(game:Game,items:Item[]){
@@ -73,17 +74,27 @@ export function skill(game:Game,id:number,index:number){
   return {power,cooldown,perk,desc:skillType(id)==='Passive'?formatBonus(perk):`${Math.round(power*100)}% ATK · ${cooldown}s`}
 }
 export const cost=(level:number)=>({gold:60*level,essence:level+1})
+export function syncLoadoutLesson(game:Game){
+  const {journey}=game
+  if(journey.guide==='core'&&game.loadout[0]===0)journey.guide='move'
+  if(journey.guide==='upgrade'&&game.levels[0]>1)journey.guide=game.gear[0]?'chest':'gear'
+  if(journey.guide!=='gear')return
+  const weapon=findItem(game,journey.weaponId)??findItem(game,game.gear[0])??game.bag.find(item=>item.slot===0)
+  if(!weapon)journey.guide='hunt'
+  else if(weapon.id===game.gear[0])journey.guide=game.levels[0]>1?'chest':game.level>=2?'upgrade':'hunt'
+  else journey.weaponId=weapon.id
+}
 export function upgrade(game:Game,index:number){
   if(game.levels[index]>=game.level||game.loadout[index]<0||!spend(game,cost(game.levels[index])))return
   game.levels[index]++
-  if(index===0&&game.journey.guide==='upgrade')game.journey.guide=game.gear[0]?'chest':'gear'
+  if(index===0)syncLoadoutLesson(game)
   count(game,'upgrade')
   notice(game,`${slotType(index)} slot upgraded · Lv. ${game.levels[index]}`,'level')
 }
 export function assign(game:Game,index:number,id:number){
   if(index<0||index>=game.loadout.length||index===0&&id!==0||id!==-1&&(game.known[id]===undefined||skillType(id)!==slotType(index)||game.loadout.includes(id)))return
   game.loadout[index]=id
-  if(index===0&&game.journey.guide==='core')game.journey.guide='move'
+  if(index===0)syncLoadoutLesson(game)
   game.hp=Math.min(game.hp,stats(game).values[2])
 }
 export function stats(game:Game,next?:Item){
@@ -122,7 +133,8 @@ export function equip(game:Game,item:Item){
   const on=game.gear[item.slot]===item.id
   game.gear[item.slot]=on?0:item.id
   if(!on&&item.slot===0&&game.journey.guide==='gear'){
-    game.journey.guide=game.levels[0]>1?'chest':game.level>=2?'upgrade':'hunt'
+    game.journey.weaponId=item.id
+    syncLoadoutLesson(game)
   }
   item.fresh=false
   game.uniques=game.uniques.filter(id=>id!==item.id)
