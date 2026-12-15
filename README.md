@@ -6,7 +6,9 @@
 
 [打开在线 Demo](https://yahaha-qwq.github.io/Endless_Journey/)。旅伴、文字回复与支付均为本地模拟，录音使用本机麦克风。线上与[本机试玩](http://127.0.0.1:5186/)的存档独立。想从头体验，可用无痕窗口保留原存档。
 
-推送到 `main` 后，GitHub Actions 会执行 `npm ci`、TypeScript 检查和 Vite 构建，再将 `dist/` 部署到 GitHub Pages。仓库的 Pages 发布来源需设置为 **GitHub Actions**，也可在 Actions 页面手动运行部署。Vite 使用相对资源路径，兼容仓库子目录。
+在工作分支提交并验证后，推送分支并发起合入 `main` 的 Pull Request。GitHub 对 `main` 启用 PR 保护，不允许直接推送。
+
+PR 合并更新 `main` 后，GitHub Actions 会执行 `npm ci`、TypeScript 检查和 Vite 构建，再将 `dist/` 部署到 GitHub Pages。创建或更新 PR 不会部署，也不提供手动部署入口。仓库的 Pages 发布来源需设置为 **GitHub Actions**。Vite 使用相对资源路径，兼容仓库子目录。
 
 ## 本地运行
 
