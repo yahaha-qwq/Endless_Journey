@@ -3,7 +3,7 @@ import {LockKeyhole,Check,Plus} from 'lucide-react'
 import {colors,rarities,slots} from '../config.ts'
 import type {Clip,Game,Item} from '../engine/model.ts'
 
-export type Panel={title:string,body:()=>ReactNode,screen?:'shop'|'merchant'|'encounter'}
+export type Panel={title:string,body:()=>ReactNode,screen?:'shop'|'merchant'|'encounter'|'fullscreen'}
 export type DemoCall={who:number,connectAt:number,trip?:number,mini:boolean,muted:boolean,speaker:boolean}
 export type UI={game:Game,call?:DemoCall,setCall:(call?:DemoCall)=>void,open:(title:string,body:Panel['body'],screen?:Panel['screen'])=>void,close:(steps?:number)=>void,go:(tab:number)=>void,save:()=>void,reset:()=>void,postVoice:(who:number,clip:Clip)=>boolean,confirm:(text:ReactNode,action:()=>void,label?:string)=>void}
 export const Context=createContext<UI|null>(null)

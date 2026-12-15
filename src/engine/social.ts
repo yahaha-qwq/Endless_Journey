@@ -179,6 +179,8 @@ export function settle(game:Game){
   const party=game.party
   if(!party)return
   const {elapsed,level,points}=bond(game)
+  const totals=game.settledBondByPartner
+  if(points>0)totals[party.who]=(totals[party.who]??0)+points
   const reward={gold:level*25,xp:level*12,essence:level,skills:level>2?2:1}
   game.settlement={who:party.who,seconds:elapsed,miles:game.total-party.miles,level,points,reward,bondBonus:party.bondBonus,extraDrops:party.extraDrops??0}
   if(!game.friends.includes(party.who))game.journey.queue=game.journey.queue.filter(entry=>entry.who!==party.who)

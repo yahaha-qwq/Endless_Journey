@@ -1,12 +1,13 @@
 import {useState} from 'react'
-import {Settings,ChevronRight,FlaskConical,RotateCcw} from 'lucide-react'
+import {Settings,ChevronRight,FlaskConical,RotateCcw,Trophy} from 'lucide-react'
 import {bondStep,classes,colors,controls,events,foes,gate,profiles,roadEvents,rarities,sets,setSlots,slots,statNames,tavernRules,zones} from '../config.ts'
 import {busy,encounter,ready,skipGuide} from '../engine/adventure.ts'
-import {assign,cost,createItem,equip,equipmentChange,findItem,formatBonus,movable,price,receive,sell,skill,skillIcon,skillName,skillType,slotType,stats,upgrade} from '../engine/growth.ts'
+import {assign,combatPower,cost,createItem,equip,equipmentChange,findItem,formatBonus,movable,price,receive,sell,skill,skillIcon,skillName,skillType,slotType,stats,upgrade} from '../engine/growth.ts'
 import {grant,notice,xpNeeded,type Response} from '../engine/model.ts'
 import {bond,bondPerks,canVisit,incoming,left,respond,settle,tavernBalance,visit} from '../engine/social.ts'
 import {startTopic} from '../engine/dialogue.ts'
-import {art,Icon,Portrait,Tile,time,useGame,type UI} from './common.tsx'
+import {art,Icon,number,Portrait,Tile,time,useGame,type UI} from './common.tsx'
+import {Leaderboards} from './leaderboards.tsx'
 
 export function inspect(ui:UI,id:number){
   const item=findItem(ui.game,id)
@@ -148,6 +149,9 @@ export function Records(){
   const inventory=(initial=-1)=>open('Inventory',()=> <Inventory initial={initial}/>)
   return <section className="page stack"><div className="row"><h1 className="grow">Records</h1><button aria-label="Settings" onClick={()=>open('Settings',()=> <Preferences/>)}><Settings/></button></div>
     <div className={`card row personal ${game.worn[0]||game.pass>game.now?'sun':''} ${game.worn[1]?'ember':''}`}><Portrait avatar={game.avatar}/><div><small>Personal Card</small><h3>{game.name}</h3>{classes[game.role].name} · Lv. {game.level}</div></div>
+    <button className="row rankEntry" aria-label="Leaderboards" onClick={()=>open('Leaderboards',()=> <Leaderboards/>,'fullscreen')}>
+      <Trophy/><span className="grow">Leaderboards</span><span><small>Combat Power</small><b>{number(combatPower(game,values))}</b></span><ChevronRight/>
+    </button>
     <div className="row"><h3 className="grow">Hero Stats</h3><span className="gold">{game.wallet.gold} G</span></div>
     <button className="row" onClick={()=>open('Hero Stats',()=> <>{stats(game).values.map((value,index)=><div className="row" key={index}><span className="grow">{statNames[index]}</span>{value}{index>2?'%':''}</div>)}</>)}>{values.slice(0,3).map((value,index)=><b className="grow" key={index}>{statNames[index]} {value}</b>)}<ChevronRight/></button>
     <div className="twos"><button className="gold" onClick={()=>inventory()}><Icon id={14} size={32}/>Inventory · {game.bag.length}</button><button className="gold" onClick={()=>open('Skills',()=> <Skills/>)}><Icon id={20} size={32}/>Skills</button></div>

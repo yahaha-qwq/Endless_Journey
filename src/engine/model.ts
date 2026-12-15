@@ -30,6 +30,7 @@ export type Game = {
   log:{id:number,text:string,icon:number,quality?:number,item?:number,time:number}[],
   counts:Record<string,number>, daily:Record<string,number>, date:string, claimed:number[],
   party?:Party, friends:number[], invitations:Invitation[], met:number[],
+  settledBondByPartner:Record<number,number>,
   refuge?:Encounter, lastTavern?:number[],
   chats:Message[][], free:number[], unread:number[], responses:Response[], status:string[],
   settlement?:{who:number,seconds:number,miles:number,level:number,points?:number,reward:Reward,bondBonus?:BondBonus,extraDrops?:number,request?:Response},

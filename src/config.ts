@@ -27,6 +27,8 @@ export const slots = ['Weapon','Helmet','Bracers','Gloves','Boots','Belt','Amule
 export const rarities = ['Common','Magic','Rare','Legendary','Unique']
 export const colors = ['#bfc0bc','#86abff','#e2ce69','#ef9d4e','#c9aa70']
 export const statNames = ['ATK','DEF','HP','Crit Chance','Crit Damage','Attack Speed','Life Steal','Dodge','Damage Reduction','Boss Damage']
+export const statWeights = [2,1,.13,1,1,1,1,1,1,1]
+export const powerScale = {stats:10,skills:100}
 export type Bonus = [number,number]
 export const sets: {name:string, perks:Bonus[]}[] = [
   {name:'Guardian',perks:[[1,9],[2,80]]},{name:'Slayer',perks:[[0,9],[9,10]]},
@@ -86,6 +88,28 @@ export const cosmetics = ['Sunsteel card','Ember portrait','Twilight chat']
 export const bondRates = [[0,0,0],[3,3,3],[6,6,5],[10,10,8],[15,15,10]]
 export const bondStep = 100
 export const bondCap = (bondRates.length-1)*bondStep
+export const demoRankings = [
+  {id:101,name:'Vesper',avatar:9,level:36,power:6830,who:3,bond:860},
+  {id:102,name:'Thorne',avatar:1,level:34,power:6420,who:0,bond:1740},
+  {id:103,name:'Sylva',avatar:8,level:33,power:6150,who:5,bond:510},
+  {id:104,name:'Aldric',avatar:0,level:30,power:5390,who:2,bond:1280},
+  {id:105,name:'Cinder',avatar:7,level:26,power:4870,who:7,bond:390},
+  {id:106,name:'Orin',avatar:4,level:25,power:4590,who:1,bond:640},
+  {id:107,name:'Rook',avatar:3,level:22,power:4180,who:6,bond:210},
+  {id:108,name:'Solenne',avatar:6,level:20,power:3870,who:4,bond:1040},
+  {id:109,name:'Corvin',avatar:2,level:18,power:3540,who:0,bond:300},
+  {id:110,name:'Freya',avatar:5,level:16,power:3280,who:7,bond:420},
+  {id:111,name:'Elowen',avatar:7,level:15,power:3090,who:1,bond:150},
+  {id:112,name:'Briar',avatar:8,level:13,power:2870,who:6,bond:240},
+  {id:113,name:'Lark',avatar:3,level:11,power:2640,who:3,bond:80},
+  {id:114,name:'Silas',avatar:0,level:10,power:2390,who:4,bond:300},
+  {id:115,name:'Ember',avatar:5,level:8,power:2130,who:5,bond:100},
+  {id:116,name:'Lucien',avatar:4,level:7,power:1910,who:2,bond:40},
+  {id:117,name:'Aster',avatar:2,level:5,power:1720,who:1,bond:170},
+  {id:118,name:'Isolde',avatar:6,level:4,power:1520,who:6,bond:60},
+  {id:119,name:'Nyx',avatar:9,level:3,power:1360,who:7,bond:20},
+  {id:120,name:'Edric',avatar:1,level:2,power:1210,who:0,bond:10},
+]
 export const tuning = {travel:.029, walkSeconds:7.3, offlineLimit:28800, duration:300, ending:45, chatBond:10, free:2, text:8, voice:20, passDays:7, passBonus:10, dailyTickets:3, passGold:1000,passWeapons:10}
 export const progression = {travelGrowth:.10,rewardGrowth:.45,xp:12,gold:19,offlineXP:3,offlineGold:10,itemPower:.78,eventMin:38,eventMax:55,xpStart:70,xpStep:34,firstUpgrade:.18,laterUpgrade:.09}
 export const xpCurve=[[1,70],[2,104],[3,122],[4,136],[5,204],[9,315],[10,430],[15,1070],[20,2450],[25,4520],[30,6900]] as const
