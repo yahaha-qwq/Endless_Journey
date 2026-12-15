@@ -203,7 +203,7 @@ function App(){
     {game.refuge?<div inert={!!layers.length} className="shelter"><Refuge key={game.refuge.id}/></div>:<><div className="pages" inert={!!layers.length||!!game.combat?.intro||showReport}>
       {tab===1?<Adventure trail={trail} reading={!layers.length&&!showReport&&!calling}/>:tab===0?<Friends/>:<Records/>}
     </div>
-    <nav inert={!!layers.length||!!game.combat?.intro||showReport||game.journey.guide!=='done'||!!game.combat&&game.combat.kind!=='normal'}>
+    <nav inert={!!layers.length||!!game.combat?.intro||showReport||(!!game.combat&&game.combat.kind!=='normal')}>
       <button className={tab===0?'active':''} onClick={()=>go(0)}><UsersRound/>Friends</button>
       <button aria-label="Adventure" className={`crest ${tab===1?'active':''} ${ending?'ending':''}`} onClick={focus}>
         <Icon id={22} size={68}/><span>Adventure</span>

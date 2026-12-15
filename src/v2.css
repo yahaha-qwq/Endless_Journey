@@ -1,12 +1,12 @@
 .heroTitle small { margin:8px auto 0; max-width:340px; padding-inline:12px; text-wrap:balance; color:#d7c3a6 }
 .heroTitle { background:linear-gradient(transparent,#100d09e3 45%,#16130f) }
 .chosen { bottom:20%; height:62% }
-.opening { position:absolute; inset:0; width:100%; height:var(--height); overflow:hidden; background:#0b0b0a; z-index:2; text-align:center }
+.opening { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; background:#0b0b0a; z-index:2; text-align:center }
 .opening img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; animation:storyPan 7s ease-out both }
-.storyWords { position:absolute; inset:auto 0 0; display:grid; gap:18px; padding:26% 8% calc(11cqh + var(--safe)); font:17px/1.55 Georgia,serif; background:linear-gradient(transparent,#130f0aea 32%,#0e0e0d 94%); text-shadow:0 2px 5px #000; text-wrap:balance; animation:reveal .45s ease-out }
+.storyWords { position:absolute; inset:auto 0 0; display:grid; gap:18px; padding:26% 8% 16px; font:17px/1.55 Georgia,serif; background:linear-gradient(transparent,#130f0aea 32%,#0e0e0d 94%); text-shadow:0 2px 5px #000; text-wrap:balance; animation:reveal .45s ease-out }
 .storyWords strong { color:#ffe1a1; font:32px/1.1 Georgia,serif }
 .storyWords small { margin-top:10px; text-transform:uppercase; font:11px system-ui; letter-spacing:2px; color:#e7c895 }
-.storyTime { position:absolute; bottom:var(--safe); height:2px; background:#c69246; box-shadow:0 0 8px #f19329; transition:width .13s linear }
+.storyTime { position:absolute; bottom:0; height:2px; background:#c69246; box-shadow:0 0 8px #f19329; transition:width .13s linear }
 @keyframes storyPan { from { transform:scale(1.04); opacity:.3 } to { transform:scale(1.17) } }
 
 .adventure { --log:clamp(90px,13cqh,122px); --pad:calc(var(--log) + 14px); --diameter:clamp(68px,19cqw,82px); --radius:calc(var(--diameter) + 4px); --skill:clamp(44px,12cqw,52px); --stick:clamp(94px,26cqw,112px) }
