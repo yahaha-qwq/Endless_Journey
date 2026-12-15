@@ -14,7 +14,7 @@ function ProfilePhoto({who,index=0,full=false}:{who:number,index?:number,full?:b
   return <img className="profilePhoto" src={`./profiles/${person.album}-${index}.jpg`} style={crop} draggable={false}
     alt={index===0?`${person.name}’s profile photo`:person.photos[index-1]}/>
 }
-function Face({who}:{who:number}){
+export function Face({who}:{who:number}){
   return <span className="face" aria-hidden="true"><ProfilePhoto who={who}/></span>
 }
 function PhotoViewer({who,initial}:{who:number,initial:number}){

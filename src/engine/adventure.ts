@@ -46,7 +46,7 @@ export function start(name:string,avatar:number,now=Date.now()):Game {
     wallet:{gold:300,xp:0,essence:5,weapons:10,skills:10},stage:0,miles:0,total:0,walk:1.5,failed:false,
     cooldowns:[0,2,0,0],bag:[],gear:slots.map(()=>0),quick:[],uniques:[],levels:Array(7).fill(1),loadout:[-1,9,-1,-1,5,-1,-1],known:{0:0,9:1,5:1},
     nextEvent:progression.eventMin,journey:newJourney(),log:[],counts:{},daily:{},date:day(now),claimed:[],
-    friends:[],invitations:[],met:[],chats:profiles.map(()=>[]),free:profiles.map(()=>tuning.free),unread:profiles.map(()=>0),responses:[...demoReplies],status:[],
+    settledBondByPartner:{},friends:[],invitations:[],met:[],chats:profiles.map(()=>[]),free:profiles.map(()=>tuning.free),unread:profiles.map(()=>0),responses:[...demoReplies],status:[],
     pass:0,dailyPass:'',gifts:[0,0],owned:[false,false,false],worn:[false,false,false],settings:{sound:true,reduced:false,music:false,messages:true}}
   const starter=createItem(game,'normal',0,0)
   starter.baseStats=[0,2]
@@ -57,6 +57,10 @@ export function start(name:string,avatar:number,now=Date.now()):Game {
   return game
 }
 export function resume(game:Game){
+  if(!game.settledBondByPartner){
+    const report=game.settlement
+    game.settledBondByPartner=report?.points?{[report.who]:report.points}:{}
+  }
   const previous=game as Game&{priority?:number,invite?:number,replyAt?:number,readyWith?:number,events?:Encounter[]}
   delete previous.priority
   if(!game.curveVersion){

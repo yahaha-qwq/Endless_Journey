@@ -1,11 +1,11 @@
-import {allowed,classes,loot,progression,range,sets,setSlots,shared,skillOdds,slots,statNames,training,type Bonus} from '../config.ts'
+import {allowed,classes,loot,powerScale,progression,range,sets,setSlots,shared,skillOdds,slots,statNames,statWeights,training,type Bonus} from '../config.ts'
 import {choose,count,grant,notice,record,spend,weighted,type Game,type Item} from './model.ts'
 
 export const findItem=(game:Game,id:number)=>game.bag.find(item=>item.id===id)
 export const formatBonus=([stat,value]:Bonus)=>`${value>0?'+':''}${value}${stat>=3?'%':''} ${statNames[stat]}`
 export const price=(item:Item)=>12+item.itemLevel*4+item.rarity*18
 export const movable=(game:Game,item:Item)=>!item.locked&&!game.gear.includes(item.id)
-export const score=(item?:Item)=>item?[item.baseStats,...item.affixes].reduce((sum,[stat,value])=>sum+value*[2,1,.13,1,1,1,1,1,1,1][stat],0):0
+export const score=(item?:Item)=>item?[item.baseStats,...item.affixes].reduce((sum,[stat,value])=>sum+value*statWeights[stat],0):0
 
 export function createItem(game:Game,source:keyof typeof loot,slot=source==='weapon'?0:Math.floor(Math.random()*8),rarity=weighted(loot[source].weights),series?:number):Item {
   const [low,high]=range(game.stage)
@@ -101,6 +101,15 @@ export function stats(game:Game,next?:Item){
   pieces.forEach((amount,series)=>sets[series].perks.forEach((perk,index)=>{if(amount>=(index+1)*3)add(perk)}))
   game.loadout.forEach((id,index)=>{if(index>=4&&id>0)add(skill(game,id,index).perk)})
   return {values,pieces}
+}
+export function combatPower(game:Game,values=stats(game).values){
+  const attributes=values.reduce((sum,value,index)=>sum+value*statWeights[index],0)
+  const skills=game.loadout.reduce((sum,id,index)=>{
+    if(id<0||slotType(index)==='Passive')return sum
+    const {power,cooldown}=skill(game,id,index)
+    return sum+power/cooldown
+  },0)
+  return Math.round(attributes*powerScale.stats+skills*powerScale.skills)
 }
 export function equipmentChange(game:Game,item:Item){
   const before=stats(game),after=stats(game,item)

@@ -183,7 +183,8 @@ flowchart TD
 
 保留 Records 命名，不改为 Profile/Hero。个人名片与游戏角色属性通过区域标题区分，不混淆真人身份。
 
-- 顶部 Personal Card：头像、昵称、名片框、设置入口；下方 Hero Stats（ATK、DEF、HP 及扩展属性）。
+- 顶部 Personal Card：头像、昵称、名片框、设置入口；下方显示当前战力与 Leaderboards 入口，再展示 Hero Stats（ATK、DEF、HP 及扩展属性）。
+- Leaderboards 全屏面板常驻 `Demo · Local rankings`，默认 Combat Power，切换 Companion Bond 查看配对累计。战力行显示职业头像、名字、职业、等级与战力；配对行并排显示双方头像、名字与总点数。前三名用金银铜盾标，本人所有条目标注 You。列表独立滚动，点底栏定位本人或本人最高配对；无配对时提示通过同行聊天或赠礼上榜。
 - 装备布局：左右各四格，中间角色形象（窄屏可压缩为两列网格）；Weapon、Helmet、Bracers、Gloves、Boots、Belt、Amulet、Ring；护腕/手套分别表示。圣骑士外观盾不额外占槽。
 - 装备详情：品质色名称 → `Item Level` / 部位 → 基础属性 → 词条 → Set 名与 3/6 状态 → `Equip / Sell / Lock`。Unique 用原创名字、暗金文字和图标，不宣称附带特殊战斗效果。
 - 同套装绿色标记、`3/6 equipped`、`3-Piece Bonus`/`6-Piece Bonus`，已激活/未激活以文字+勾/锁区分。对比时提示失去效果。
