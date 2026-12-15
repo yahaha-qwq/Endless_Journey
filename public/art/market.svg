@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+ <defs>
+  <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#b5743f"/><stop offset=".48" stop-color="#5a331e"/><stop offset="1" stop-color="#211612"/></linearGradient>
+  <linearGradient id="tent" x2="0" y2="1"><stop stop-color="#d88654"/><stop offset=".48" stop-color="#8c3421"/><stop offset="1" stop-color="#3d1617"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#fff5a4"/><stop offset="1" stop-color="#ff7117" stop-opacity="0"/></radialGradient>
+  <g id="wheel" stroke="#261c14"><circle r="41" fill="#0f0b0877" stroke-width="10"/><path d="M0-41V41M-41 0H41M-29-29L29 29M29-29L-29 29" stroke-width="6"/><circle r="39" fill="none" stroke="#865735" stroke-width="3"/><circle r="8" fill="#af8352" stroke-width="3"/></g>
+ </defs>
+ <ellipse cx="161" cy="224" rx="147" ry="14" fill="#110f0e" opacity=".8"/>
+ <path d="M48 62L263 47V179H48Z" fill="#1e1512"/>
+ <path d="M52 189V54M234 172V46M274 164V48" stroke="#654328" stroke-width="10"/>
+ <path d="M45 147L275 130L268 181L51 197Z" fill="url(#wood)" stroke="#28180c" stroke-width="4"/>
+ <path d="M228 119H182L185 85H227ZM93 131H155V103H93Z" fill="url(#wood)" stroke="#d09a54" stroke-width="2"/>
+ <path d="M79 135H241M100 145L207 139" stroke="#c0854b" stroke-width="6"/>
+ <path d="M17 85Q66 50 81 28L251 18L295 72L288 100L264 93L238 104L213 96L189 109L162 99L126 114L99 101L67 114L44 106L17 114Z" fill="url(#tent)" stroke="#431e11" stroke-width="4"/>
+ <path d="M55 82L102 28L123 25L83 81L67 113L46 104ZM131 77L153 25L171 24L164 76L162 98L127 113ZM212 75L201 23L223 20L242 71L238 104L213 95Z" fill="#d3a360"/>
+ <path d="M12 86L296 71M81 27L252 17" stroke="#402317" stroke-width="5"/>
+ <use href="#wheel" x="91" y="184"/><use href="#wheel" x="232" y="174"/>
+ <circle cx="262" cy="113" r="60" fill="url(#light)"/>
+ <path d="M263 74V100M253 104L263 95L274 104L270 125H255Z" stroke="#391d13" stroke-width="3" fill="#ffdc6d"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+ <defs>
+  <linearGradient id="cloth" x2=".1" y2="1"><stop stop-color="#b18250"/><stop offset=".48" stop-color="#65412c"/><stop offset="1" stop-color="#231b19"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#ffec9e"/><stop offset=".26" stop-color="#ff9d36"/><stop offset="1" stop-color="#fb5000" stop-opacity="0"/></radialGradient>
+  <linearGradient id="fire" x2="0" y2="1"><stop stop-color="#b82e09"/><stop offset=".55" stop-color="#ff6d08"/><stop offset="1" stop-color="#ffd779"/></linearGradient>
+ </defs>
+ <ellipse cx="149" cy="196" rx="149" ry="24" fill="#100f0e" opacity=".72"/>
+ <path d="M95 42L9 192M167 57L293 193M95 43L166 57" fill="none" stroke="#c0a07a" stroke-width="2"/>
+ <path d="M95 45Q149 69 169 59Q225 148 278 181L192 195L26 190Q80 106 95 45Z" fill="url(#cloth)" stroke="#372011" stroke-width="3"/>
+ <path d="M95 45Q102 107 192 195L26 190Z" fill="#3e2920"/>
+ <path d="M94 65Q103 131 155 193L64 190Z" fill="#100f0e"/>
+ <path d="M96 46L81 152L47 189L24 190Q76 106 96 46M96 46L127 150L179 190L154 191Q111 132 96 46" fill="url(#cloth)" stroke="#d09859" stroke-width="2"/>
+ <path d="M114 81L184 90M143 127L219 130M159 158L242 153M139 59L219 187" stroke="#c8a979" opacity=".38" fill="none"/>
+ <path d="M89 29L174 198M23 193L103 28M176 48L274 185" stroke="#352617" stroke-width="5"/>
+ <path d="M92 57L105 51M90 52L103 46M88 46L101 40" stroke="#e1b579" stroke-width="3"/>
+ <circle cx="198" cy="174" r="107" fill="url(#light)" opacity=".75"/>
+ <path d="M157 218L228 191M170 193L235 218M164 211L225 211" stroke="#362013" stroke-width="12" stroke-linecap="round"/>
+ <path d="M172 209Q153 183 175 152Q173 178 187 178Q174 150 208 112Q198 151 213 158Q231 172 223 188L239 168Q232 214 210 211Z" fill="url(#fire)"/>
+ <path d="M189 207Q176 189 195 168L194 180L209 159Q208 187 218 190L208 208Z" fill="#fff7bb"/>
+ <path d="M154 216L168 208L178 215L190 220L210 220L232 209L246 216" fill="none" stroke="#77624f" stroke-width="9" stroke-linecap="round" stroke-dasharray="10 11"/>
+ <path d="M170 142L166 135M190 117L188 110M211 89L214 82M223 132L227 125M207 67L205 65" stroke="#ffcd54" stroke-width="3"/>
+</svg>

@@ -1,0 +1,84 @@
+export const classes = [
+  {name:'Barbarian', motto:'Unleash brute strength.', core:'Cleave', weapon:'Greataxe', delay:1.24, power:1.28, tint:'#ff7742', moves:['Whirlwind','Quake','Iron Rush','Rend','War Cry','Hide','Frenzy','Blood Oath']},
+  {name:'Paladin', motto:'Stand against the darkness.', core:'Holy Strike', weapon:'Warhammer', delay:1.1, power:1.12, tint:'#ffdb72', moves:['Sunfall','Judgment','Sacred Fire','Radiance','Oath','Sanctum','Glory','Conviction']},
+  {name:'Mage', motto:'Command arcane forces.', core:'Arcane Bolt', weapon:'Star Staff', delay:1, power:1, tint:'#a990ff', moves:['Tempest','Ice Lance','Wildfire','Void Rift','Clear Mind','Runic Veil','Frost Armor','Starlight']},
+  {name:'Ranger', motto:'Strike from a distance.', core:'Quick Shot', weapon:'Longbow', delay:0.74, power:0.76, tint:'#b6d479', moves:['Volley','Pinpoint','Windshot','Barrage','Keen Eye','Wild Step','Ambush','Precision']},
+  {name:'Necromancer', motto:'Wield the power of souls.', core:'Bone Spear', weapon:'Bone Staff', delay:1.14, power:1.18, tint:'#74ffca', moves:['Soul Storm','Grave Chill','Decay','Bone Fang','Pale Pact','Dark Shroud','Hunger','Death Mark']},
+]
+
+export const slots = ['Weapon','Helmet','Bracers','Gloves','Boots','Belt','Amulet','Ring']
+export const rarities = ['Common','Magic','Rare','Legendary','Unique']
+export const colors = ['#bfc0bc','#86abff','#e2ce69','#ef9d4e','#c9aa70']
+export const statNames = ['ATK','DEF','HP','Crit Chance','Crit Damage','Attack Speed','Life Steal','Dodge','Damage Reduction','Boss Damage']
+export type Bonus = [number,number]
+export const sets: {name:string, perks:Bonus[]}[] = [
+  {name:'Guardian',perks:[[1,9],[2,80]]},{name:'Slayer',perks:[[0,9],[9,10]]},
+  {name:'Wanderer',perks:[[5,6],[3,10]]},{name:'Bloodbound',perks:[[6,5],[0,12]]},
+  {name:'Ashen',perks:[[8,6],[4,10]]},{name:'Nightwatch',perks:[[7,5],[2,90]]},
+]
+export const setSlots = [1,2,3,4,5,7]
+export const allowed = [[0,3,4,5,6,9],[1,2,3,8],[0,1,5,8],[0,3,4,5],[1,2,5,7],[1,2,6,8],[0,2,6,9],[0,3,4,7,9]]
+export const loot = {
+  normal:{chance:.32,weights:[63,30,7,0,0]}, elite:{chance:1,weights:[5,35,48,12,0]},
+  boss:{chance:1,weights:[0,0,62,33,5]}, roaming:{chance:1,weights:[0,10,60,27,3]},
+  chest:{chance:1,weights:[16,44,34,5.8,.2]}, merchant:{chance:1,weights:[0,48,46,5.8,.2]},
+  weapon:{chance:1,weights:[0,61,30,8,1]},
+}
+export const skillOdds = [0,65,28,7,0]
+export const shared = ['Flashfire','Lightfall','Stormcall','Phantom Dart','Fortitude','Swift Hands','Resilience','Focus']
+export const zones = ['Darkwood','Ashen Reach','Hollow Abbey']
+export const foes = ['Lost Sentinel','Dire Wolf','Cinder Imp','Night Wraith','Ghoul','Thorn Boar','Grave Warden','The Hollow King','Ember Tyrant']
+export const gate = (stage:number) => 2.5*(stage+1)*(stage+2)
+export const range = (stage:number) => [stage*2+1,[3,6][stage] ?? stage*3+4]
+export const events = ['Treasure Chest','Merchant','Elite','Campfire','Tavern','Wandering Boss']
+export const script = [49,98,142,195,252,305]
+export const sceneTiming = {replyMin:6,replyMax:10,eliteIntro:1.9,bossIntro:2.6,autoDelay:.7,castGap:.45,approach:3.2,windup:.38}
+export const combatTiming = {normalFirstHit:.5,challengeFirstHit:1.05,attackInterval:1.4,recoveryDelay:1.5,walkHealing:.02}
+export const profiles = [
+  {name:'Ashley',age:32,avatar:8,bio:'Trail runner and amateur stargazer. I’ll bring the coffee.',
+    job:'Physical therapist',school:'University of Washington',location:'Seattle, WA',miles:2.4,
+    album:'ashley',focus:'100% 25%',zoom:1.25,photos:['Sunday drive','Coffee after a run','Morning miles']},
+  {name:'Maya',age:30,avatar:7,bio:'Sunday jazz, old bookstores and long walks without a map.',
+    job:'Book editor',school:'Seattle University',location:'Bellevue, WA',miles:6.7,
+    album:'maya',focus:'48% 35%',zoom:1,photos:['Working from home','Breakfast with a book','Sunday vinyl']},
+  {name:'June',age:34,avatar:6,bio:'Weekend photographer. Always chasing the first light.',
+    job:'Art director',school:'Cornish College of the Arts',location:'Kirkland, WA',miles:8.3,
+    album:'june',focus:'17% 22%',zoom:1.32,photos:['Autumn shoot','First cup of the day','Editing by the window']},
+  {name:'Nora',age:31,avatar:5,bio:'I draw the mountains I hike. Pick our next summit.',
+    job:'Landscape architect',school:'University of Oregon',location:'Redmond, WA',miles:12.5,
+    album:'nora',focus:'50% 19%',zoom:1,photos:['Weekend sketchbook','A quiet afternoon','Mixing watercolors']},
+  {name:'Iris',age:29,avatar:9,bio:'I know a ghost story for every campfire.',
+    job:'Podcast producer',school:'Western Washington University',location:'Shoreline, WA',miles:10.1,
+    album:'iris',focus:'0% 15%',zoom:1.72,photos:['My recording corner','A good mystery','Coffee and notes']},
+  {name:'Faye',age:33,avatar:8,bio:'Ask me about the lighthouse at the end of the trail.',
+    job:'Marine biologist',school:'Oregon State University',location:'Edmonds, WA',miles:14.8,
+    album:'faye',focus:'52% 34%',zoom:1.6,photos:['Yoga by the water','Fresh coconut','A stretch with a friend']},
+  {name:'Lena',age:27,avatar:7,bio:'I travel with a notebook full of songs.',
+    job:'Music teacher',school:'Berklee College of Music',location:'Renton, WA',miles:11.2,
+    album:'lena',focus:'57% 6%',zoom:1.25,photos:['Practicing chords','Music room','A slow morning']},
+  {name:'Sage',age:35,avatar:6,bio:'Sunrise walks and a good cup of tea keep me going.',
+    job:'Ceramic artist',school:'University of Puget Sound',location:'Tacoma, WA',miles:26.9,
+    album:'sage',focus:'54% 32%',zoom:1.06,photos:['A walk downtown','Tea with company','Fresh flowers']},
+]
+export const demoReplies=['Accept','Decline','Pending','Accept','Accept','Accept','Accept','Accept'] as const
+export const gifts = [{name:'Wild Rose',usd:.99,icon:23},{name:'Moon Crystal',usd:1.99,icon:24}]
+export const giftBond = {perGift:10,limit:20}
+export const cosmetics = ['Sunsteel card','Ember portrait','Twilight chat']
+export const bondRates = [[0,0],[10,5],[20,10],[30,20],[30,20]]
+export const bondStep = 100
+export const bondCap = (bondRates.length-1)*bondStep
+export const tuning = {travel:.052, walkSeconds:4.5, offlineLimit:28800, duration:300, ending:45, chatBond:10, free:2, text:8, voice:20, passDays:7, passBonus:10, dailyTickets:3, passGold:1000,passWeapons:10}
+export const progression = {travelGrowth:.48,rewardGrowth:.8,xp:16,gold:19,offlineXP:8,offlineGold:10,itemPower:.91,eventMin:30,eventMax:50}
+export const travelSpeed=(stage:number)=>tuning.travel*(1+stage*progression.travelGrowth)
+export type Reward = Partial<Record<'gold'|'xp'|'essence'|'weapons'|'skills',number>>
+export const currency = {gold:'Gold',xp:'EXP',essence:'Essence',weapons:'Weapon Tickets',skills:'Skill Tickets'}
+export const quests: {group:number,title:string,key:string,goal:number,reward:Reward}[] = [
+  {group:0,title:'Win your first battle',key:'kills',goal:1,reward:{essence:4,skills:3}},
+  {group:0,title:'Equip a Rare or better',key:'rare',goal:1,reward:{gold:160,xp:40}},
+  {group:0,title:'Defeat a milestone boss',key:'boss',goal:1,reward:{weapons:5,skills:5}},
+  {group:1,title:'Slay 15 enemies',key:'kills',goal:15,reward:{xp:60,gold:120}},
+  {group:1,title:'Complete an encounter',key:'event',goal:1,reward:{essence:6,skills:2}},
+  {group:2,title:'Travel 10 miles',key:'miles',goal:10,reward:{weapons:3,skills:3}},
+  {group:2,title:'Slay 100 enemies',key:'kills',goal:100,reward:{gold:600,essence:10}},
+  {group:2,title:'Upgrade a skill slot',key:'upgrade',goal:1,reward:{skills:5}},
+]
