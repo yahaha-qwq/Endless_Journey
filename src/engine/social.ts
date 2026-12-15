@@ -40,7 +40,7 @@ function seat(game:Game,people:number[]){
   game.notice=undefined
 }
 export function canVisit(game:Game){
-  return game.journey.guide==='done'&&!game.refuge&&!game.party&&!game.settlement&&!game.invitations.length&&!game.battleReport&&!game.offline&&(!game.combat||game.combat.kind==='normal')
+  return !game.refuge&&!game.party&&!game.settlement&&!game.invitations.length&&!game.battleReport&&!game.offline&&(!game.combat||game.combat.kind==='normal')
 }
 export function visit(game:Game){
   if(!canVisit(game))return false
@@ -114,7 +114,7 @@ export function respond(game:Game,who:number,reply:Response){
   notice(game,reply==='Accept'?`It’s a match! ${name} accepted your invitation.`:`${name} · ${game.status[who]}`,'message')
 }
 export function canInvite(game:Game,who:number){
-  if(game.party||game.settlement||invitation(game,who)||game.journey.guide!=='done')return false
+  if(game.party||game.settlement||invitation(game,who))return false
   if(game.refuge)return game.refuge.people.includes(who)
   return game.friends.includes(who)&&!game.invitations.length
 }
